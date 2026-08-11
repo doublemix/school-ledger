@@ -7,6 +7,12 @@ import {
   getFamilyPayments,
 } from "@/actions/family";
 import {
+  getUserDefaultFamilyId,
+  getUserFamilies,
+  requireAuth,
+  setDefaultFamily,
+} from "@/actions/auth";
+import {
   Card,
   CardContent,
   CardDescription,
@@ -15,6 +21,7 @@ import {
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/page-header";
+import { FamilySwitcher } from "@/components/family-switcher";
 import { formatCents } from "@/lib/money";
 import {
   Users,
@@ -30,11 +37,17 @@ interface Props {
 }
 
 export default async function FamilyPage({ params }: Props) {
+  const user = await requireAuth();
   const { familyId } = await params;
   const data = await getFamilyWithBalance(familyId);
   if (!data) notFound();
 
   const { family, balanceCents } = data;
+  const [allFamilies, defaultFamilyId] = await Promise.all([
+    getUserFamilies(user.id),
+    getUserDefaultFamilyId(user.id),
+  ]);
+  const isDefaultFamily = defaultFamilyId === familyId;
 
   const [childList, recentAttendances, recentPayments] = await Promise.all([
     getFamilyChildren(familyId),
@@ -47,7 +60,34 @@ export default async function FamilyPage({ params }: Props) {
 
   return (
     <>
-      <PageHeader title={family.name} backHref="/dashboard" backLabel="Dashboard" />
+      <PageHeader
+        title={family.name}
+        backHref="/dashboard"
+        backLabel="Dashboard"
+        action={
+          !isDefaultFamily ? (
+            <form action={setDefaultFamily}>
+              <input type="hidden" name="familyId" value={familyId} />
+              <input
+                type="hidden"
+                name="redirectTo"
+                value={`/family/${familyId}`}
+              />
+              <Button type="submit" size="sm" variant="outline">
+                Make Default
+              </Button>
+            </form>
+          ) : undefined
+        }
+      />
+
+      <FamilySwitcher
+        currentFamilyId={familyId}
+        families={allFamilies.map(({ family: userFamily }) => ({
+          id: userFamily.id,
+          name: userFamily.name,
+        }))}
+      />
 
       {/* Balance card */}
       <Card

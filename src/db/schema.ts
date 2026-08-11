@@ -196,6 +196,17 @@ export const invitations = pgTable("invitations", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+export const userPreferences = pgTable("user_preferences", {
+  userId: text("user_id")
+    .primaryKey()
+    .references(() => users.id, { onDelete: "cascade" }),
+  defaultFamilyId: uuid("default_family_id").references(() => families.id, {
+    onDelete: "set null",
+  }),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
 // ---------------------------------------------------------------------------
 // Relations
 // ---------------------------------------------------------------------------
@@ -281,5 +292,16 @@ export const invitationsRelations = relations(invitations, ({ one }) => ({
   invitedBy: one(users, {
     fields: [invitations.invitedByUserId],
     references: [users.id],
+  }),
+}));
+
+export const userPreferencesRelations = relations(userPreferences, ({ one }) => ({
+  user: one(users, {
+    fields: [userPreferences.userId],
+    references: [users.id],
+  }),
+  defaultFamily: one(families, {
+    fields: [userPreferences.defaultFamilyId],
+    references: [families.id],
   }),
 }));

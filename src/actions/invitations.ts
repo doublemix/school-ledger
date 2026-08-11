@@ -2,7 +2,11 @@
 
 import { db } from "@/db";
 import { invitations, familyMembers, families } from "@/db/schema";
-import { requireAuth } from "./auth";
+import {
+  getUserDefaultFamilyId,
+  requireAuth,
+  setDefaultFamilyForUser,
+} from "./auth";
 import { eq, and } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -85,6 +89,11 @@ export async function acceptInvitation(token: string) {
       userId: user.id,
       role: "member",
     });
+  }
+
+  const defaultFamilyId = await getUserDefaultFamilyId(user.id);
+  if (!defaultFamilyId) {
+    await setDefaultFamilyForUser(user.id, invitation.familyId);
   }
 
   await db

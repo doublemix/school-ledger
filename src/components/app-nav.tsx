@@ -45,6 +45,9 @@ export async function AppNav() {
               <Link href="/dashboard">Dashboard</Link>
             </DropdownMenuItem>
             <DropdownMenuItem asChild>
+              <Link href="/account">Account</Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild>
               <form
                 action={async () => {
                   "use server";
