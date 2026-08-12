@@ -52,33 +52,37 @@ export default async function ChildrenPage({ params }: Props) {
           </CardContent>
         </Card>
       ) : (
-        <div className="space-y-3">
-          {childList.map((child) => (
-            <Card key={child.id}>
-              <CardHeader className="pb-2">
-                <div className="flex items-center justify-between">
-                  <CardTitle className="text-base">
-                    {child.firstName} {child.lastName}
-                  </CardTitle>
-                  <form
-                    action={deleteChild.bind(null, child.id, familyId)}
-                  >
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="h-8 w-8 text-muted-foreground hover:text-destructive"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
-                  </form>
-                </div>
-              </CardHeader>
-              {child.dateOfBirth && (
-                <CardContent className="pt-0 text-sm text-muted-foreground">
-                  Born {formatDate(child.dateOfBirth)}
-                </CardContent>
-              )}
-            </Card>
+        <div className="overflow-hidden rounded-lg border">
+          {childList.map((child, index) => (
+            <div
+              key={child.id}
+              className={`flex items-center justify-between px-4 py-3 ${
+                index < childList.length - 1 ? "border-b" : ""
+              }`}
+            >
+              <Link
+                href={`/family/${familyId}/children/${child.id}`}
+                className="min-w-0 flex-1"
+              >
+                <p className="text-sm font-medium">
+                  {child.firstName} {child.lastName}
+                </p>
+                {child.dateOfBirth && (
+                  <p className="text-xs text-muted-foreground">
+                    Born {formatDate(child.dateOfBirth)}
+                  </p>
+                )}
+              </Link>
+              <form action={deleteChild.bind(null, child.id, familyId)}>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-8 w-8 text-muted-foreground hover:text-destructive"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </Button>
+              </form>
+            </div>
           ))}
         </div>
       )}

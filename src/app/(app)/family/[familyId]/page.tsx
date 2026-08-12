@@ -12,25 +12,18 @@ import {
   requireAuth,
   setDefaultFamily,
 } from "@/actions/auth";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { PageHeader } from "@/components/page-header";
 import { FamilySwitcher } from "@/components/family-switcher";
-import { formatCents } from "@/lib/money";
+import { formatCents, formatDate } from "@/lib/money";
+import { Plus, MoreHorizontal } from "lucide-react";
 import {
-  Users,
-  BookOpen,
-  CreditCard,
-  CalendarDays,
-  ChevronRight,
-  Plus,
-} from "lucide-react";
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 interface Props {
   params: Promise<{ familyId: string }>;
@@ -60,27 +53,6 @@ export default async function FamilyPage({ params }: Props) {
 
   return (
     <>
-      <PageHeader
-        title={family.name}
-        backHref="/dashboard"
-        backLabel="Dashboard"
-        action={
-          !isDefaultFamily ? (
-            <form action={setDefaultFamily}>
-              <input type="hidden" name="familyId" value={familyId} />
-              <input
-                type="hidden"
-                name="redirectTo"
-                value={`/family/${familyId}`}
-              />
-              <Button type="submit" size="sm" variant="outline">
-                Make Default
-              </Button>
-            </form>
-          ) : undefined
-        }
-      />
-
       <FamilySwitcher
         currentFamilyId={familyId}
         families={allFamilies.map(({ family: userFamily }) => ({
@@ -89,170 +61,188 @@ export default async function FamilyPage({ params }: Props) {
         }))}
       />
 
-      {/* Balance card */}
+      <div className="mb-4 flex items-start justify-between gap-2">
+        <div>
+          <h1 className="text-2xl font-bold">{family.name}</h1>
+          {!isDefaultFamily && (
+            <form action={setDefaultFamily} className="mt-2">
+              <input type="hidden" name="familyId" value={familyId} />
+              <input type="hidden" name="redirectTo" value={`/family/${familyId}`} />
+              <Button type="submit" size="sm" variant="outline">
+                Make Default
+              </Button>
+            </form>
+          )}
+        </div>
+
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button size="icon" variant="outline" aria-label="Family actions">
+              <MoreHorizontal className="h-4 w-4" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem asChild>
+              <Link href={`/family/${familyId}/attendance/new`}>Log attendance</Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild>
+              <Link href={`/family/${familyId}/payments/new`}>Record payment</Link>
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem asChild>
+              <Link href={`/family/${familyId}/ledger`}>All transactions</Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild>
+              <Link href={`/family/${familyId}/invite`}>Invite partner</Link>
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+
       <Card
         className={`mb-6 ${
           isOwing
             ? "border-destructive bg-destructive/5"
             : isCredit
-            ? "border-green-500 bg-green-50 dark:bg-green-950/20"
-            : ""
+              ? "border-green-500 bg-green-50 dark:bg-green-950/20"
+              : ""
         }`}
       >
-        <CardHeader className="pb-2">
-          <CardDescription>Current Balance</CardDescription>
-          <CardTitle
-            className={`text-4xl font-bold ${
+        <CardContent className="py-4">
+          <p className="text-xs text-muted-foreground">Current Balance</p>
+          <p
+            className={`text-3xl font-bold ${
               isOwing ? "text-destructive" : isCredit ? "text-green-600" : ""
             }`}
           >
             {isOwing ? `-${formatCents(Math.abs(balanceCents))}` : formatCents(balanceCents)}
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <p className="text-sm text-muted-foreground">
-            {isOwing
-              ? "Amount owed"
-              : isCredit
-              ? "Credit on account"
-              : "All paid up!"}
           </p>
-          <div className="mt-3 flex gap-2">
-            <Button asChild size="sm">
-              <Link href={`/family/${familyId}/payments/new`}>
-                <Plus className="mr-1 h-3.5 w-3.5" />
-                Record Payment
-              </Link>
-            </Button>
-            <Button asChild size="sm" variant="outline">
-              <Link href={`/family/${familyId}/attendance/new`}>
-                <Plus className="mr-1 h-3.5 w-3.5" />
-                Log Attendance
-              </Link>
-            </Button>
-          </div>
         </CardContent>
       </Card>
 
-      {/* Quick nav cards */}
-      <div className="grid grid-cols-2 gap-3 mb-6">
-        <Link href={`/family/${familyId}/children`}>
-          <Card className="transition-colors hover:bg-accent h-full">
-            <CardHeader className="pb-2">
-              <Users className="h-5 w-5 text-muted-foreground" />
-              <CardTitle className="text-sm">Children</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-2xl font-bold">{childList.length}</p>
-            </CardContent>
-          </Card>
-        </Link>
-        <Link href={`/family/${familyId}/attendance`}>
-          <Card className="transition-colors hover:bg-accent h-full">
-            <CardHeader className="pb-2">
-              <CalendarDays className="h-5 w-5 text-muted-foreground" />
-              <CardTitle className="text-sm">Attendances</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-2xl font-bold">{recentAttendances.length}</p>
-            </CardContent>
-          </Card>
-        </Link>
-        <Link href={`/family/${familyId}/payments`}>
-          <Card className="transition-colors hover:bg-accent h-full">
-            <CardHeader className="pb-2">
-              <CreditCard className="h-5 w-5 text-muted-foreground" />
-              <CardTitle className="text-sm">Payments</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-2xl font-bold">{recentPayments.length}</p>
-            </CardContent>
-          </Card>
-        </Link>
-        <Link href={`/family/${familyId}/ledger`}>
-          <Card className="transition-colors hover:bg-accent h-full">
-            <CardHeader className="pb-2">
-              <BookOpen className="h-5 w-5 text-muted-foreground" />
-              <CardTitle className="text-sm">Ledger</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-sm text-muted-foreground">View all transactions</p>
-            </CardContent>
-          </Card>
-        </Link>
-      </div>
-
-      {/* Recent attendance */}
-      {recentAttendances.length > 0 && (
-        <Card className="mb-4">
-          <CardHeader className="pb-2">
-            <div className="flex items-center justify-between">
-              <CardTitle className="text-sm font-medium">Recent Attendances</CardTitle>
+      <section className="mb-6">
+        <div className="mb-2 flex items-center justify-between">
+          <Link
+            href={`/family/${familyId}/children`}
+            className="text-base font-semibold hover:underline"
+          >
+            Children
+          </Link>
+          <Button asChild size="sm" variant="outline">
+            <Link href={`/family/${familyId}/children/new`}>
+              <Plus className="mr-1 h-4 w-4" />
+              Add Child
+            </Link>
+          </Button>
+        </div>
+        {childList.length === 0 ? (
+          <p className="rounded-lg border px-4 py-3 text-sm text-muted-foreground">
+            No children added yet.
+          </p>
+        ) : (
+          <div className="overflow-hidden rounded-lg border">
+            {childList.map((child, index) => (
               <Link
-                href={`/family/${familyId}/attendance`}
-                className="flex items-center gap-0.5 text-xs text-muted-foreground hover:text-foreground"
+                key={child.id}
+                href={`/family/${familyId}/children/${child.id}`}
+                className={`block px-4 py-3 ${
+                  index < childList.length - 1 ? "border-b" : ""
+                }`}
               >
-                View all <ChevronRight className="h-3 w-3" />
+                <p className="text-sm font-medium">
+                  {child.firstName} {child.lastName}
+                </p>
+                {child.dateOfBirth && (
+                  <p className="text-xs text-muted-foreground">
+                    Born {formatDate(child.dateOfBirth)}
+                  </p>
+                )}
               </Link>
-            </div>
-          </CardHeader>
-          <CardContent className="space-y-2">
-            {recentAttendances.slice(0, 3).map(({ attendance, child }) => (
+            ))}
+          </div>
+        )}
+      </section>
+
+      <section className="mb-6">
+        <div className="mb-2 flex items-center justify-between">
+          <Link
+            href={`/family/${familyId}/attendance`}
+            className="text-base font-semibold hover:underline"
+          >
+            Attendance
+          </Link>
+          <Button asChild size="sm" variant="outline">
+            <Link href={`/family/${familyId}/attendance/new`}>
+              <Plus className="mr-1 h-4 w-4" />
+              Log
+            </Link>
+          </Button>
+        </div>
+        {recentAttendances.length === 0 ? (
+          <p className="rounded-lg border px-4 py-3 text-sm text-muted-foreground">
+            No attendances logged yet.
+          </p>
+        ) : (
+          <div className="overflow-hidden rounded-lg border">
+            {recentAttendances.slice(0, 3).map(({ attendance, child }, index, rows) => (
               <div
                 key={attendance.id}
-                className="flex items-center justify-between text-sm"
+                className={`flex items-center justify-between px-4 py-3 text-sm ${
+                  index < rows.length - 1 ? "border-b" : ""
+                }`}
               >
-                <span>
-                  {child.firstName} — {attendance.attendanceDate}
-                </span>
-                <span className="text-destructive font-medium">
+                <div>
+                  <p className="font-medium">{child.firstName}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {formatDate(attendance.attendanceDate)}
+                  </p>
+                </div>
+                <span className="font-medium text-destructive">
                   -{formatCents(attendance.costCents)}
                 </span>
               </div>
             ))}
-          </CardContent>
-        </Card>
-      )}
+          </div>
+        )}
+      </section>
 
-      {/* Recent payments */}
-      {recentPayments.length > 0 && (
-        <Card className="mb-4">
-          <CardHeader className="pb-2">
-            <div className="flex items-center justify-between">
-              <CardTitle className="text-sm font-medium">Recent Payments</CardTitle>
-              <Link
-                href={`/family/${familyId}/payments`}
-                className="flex items-center gap-0.5 text-xs text-muted-foreground hover:text-foreground"
-              >
-                View all <ChevronRight className="h-3 w-3" />
-              </Link>
-            </div>
-          </CardHeader>
-          <CardContent className="space-y-2">
-            {recentPayments.slice(0, 3).map((payment) => (
+      <section>
+        <div className="mb-2 flex items-center justify-between">
+          <Link
+            href={`/family/${familyId}/payments`}
+            className="text-base font-semibold hover:underline"
+          >
+            Payments
+          </Link>
+          <Button asChild size="sm" variant="outline">
+            <Link href={`/family/${familyId}/payments/new`}>
+              <Plus className="mr-1 h-4 w-4" />
+              Add
+            </Link>
+          </Button>
+        </div>
+        {recentPayments.length === 0 ? (
+          <p className="rounded-lg border px-4 py-3 text-sm text-muted-foreground">
+            No payments recorded yet.
+          </p>
+        ) : (
+          <div className="overflow-hidden rounded-lg border">
+            {recentPayments.slice(0, 3).map((payment, index, rows) => (
               <div
                 key={payment.id}
-                className="flex items-center justify-between text-sm"
+                className={`flex items-center justify-between px-4 py-3 text-sm ${
+                  index < rows.length - 1 ? "border-b" : ""
+                }`}
               >
-                <span>{payment.paidAt}</span>
-                <span className="text-green-600 font-medium">
+                <p>{formatDate(payment.paidAt)}</p>
+                <span className="font-medium text-green-600">
                   +{formatCents(payment.amountCents)}
                 </span>
               </div>
             ))}
-          </CardContent>
-        </Card>
-      )}
-
-      {/* Manage family link */}
-      <div className="mt-4 text-center">
-        <Link
-          href={`/family/${familyId}/invite`}
-          className="text-sm text-muted-foreground underline-offset-2 hover:underline"
-        >
-          Invite a partner
-        </Link>
-      </div>
+          </div>
+        )}
+      </section>
     </>
   );
 }

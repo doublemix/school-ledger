@@ -75,6 +75,14 @@ const addChildSchema = z.object({
   dateOfBirth: z.string().optional(),
 });
 
+const updateChildSchema = z.object({
+  childId: z.string().uuid(),
+  familyId: z.string().uuid(),
+  firstName: z.string().min(1),
+  lastName: z.string().min(1),
+  dateOfBirth: z.string().optional(),
+});
+
 export async function addChild(
   _prevState: { error: string } | undefined,
   formData: FormData
@@ -95,6 +103,58 @@ export async function addChild(
   await db.insert(children).values(parsed.data);
 
   redirect(`/family/${parsed.data.familyId}/children`);
+}
+
+export async function getFamilyChild(familyId: string, childId: string) {
+  await assertFamilyAccess(familyId);
+
+  const [child] = await db
+    .select()
+    .from(children)
+    .where(and(eq(children.familyId, familyId), eq(children.id, childId)))
+    .limit(1);
+
+  return child ?? null;
+}
+
+export async function updateChild(formData: FormData) {
+  const parsed = updateChildSchema.safeParse({
+    childId: formData.get("childId"),
+    familyId: formData.get("familyId"),
+    firstName: formData.get("firstName"),
+    lastName: formData.get("lastName"),
+    dateOfBirth: formData.get("dateOfBirth") || undefined,
+  });
+
+  if (!parsed.success) {
+    throw new Error(parsed.error.issues[0].message);
+  }
+
+  const { childId, familyId, firstName, lastName, dateOfBirth } = parsed.data;
+
+  await assertFamilyAccess(familyId);
+
+  const [existing] = await db
+    .select({ id: children.id })
+    .from(children)
+    .where(and(eq(children.id, childId), eq(children.familyId, familyId)))
+    .limit(1);
+
+  if (!existing) {
+    throw new Error("Child not found.");
+  }
+
+  await db
+    .update(children)
+    .set({
+      firstName,
+      lastName,
+      dateOfBirth,
+      updatedAt: new Date(),
+    })
+    .where(eq(children.id, childId));
+
+  redirect(`/family/${familyId}/children/${childId}`);
 }
 
 export async function deleteChild(childId: string, familyId: string) {
