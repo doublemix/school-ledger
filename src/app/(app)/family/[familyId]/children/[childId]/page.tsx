@@ -1,10 +1,18 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
 import { deleteChild, getFamilyChild, updateChild } from "@/actions/family";
+import {
+  attachScheduleToChild,
+  getChildSchedules,
+  getFamilySchedules,
+} from "@/actions/schedules";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PageHeader } from "@/components/page-header";
-import { notFound } from "next/navigation";
+import { formatCents, todayISO } from "@/lib/money";
+import { describeSchedule } from "@/lib/schedules";
 
 interface Props {
   params: Promise<{ familyId: string; childId: string }>;
@@ -12,11 +20,25 @@ interface Props {
 
 export default async function ChildPage({ params }: Props) {
   const { familyId, childId } = await params;
-  const child = await getFamilyChild(familyId, childId);
+  const [child, familySchedules, attachedScheduleIds] = await Promise.all([
+    getFamilyChild(familyId, childId),
+    getFamilySchedules(familyId),
+    getChildSchedules(familyId, childId),
+  ]);
 
   if (!child) {
     notFound();
   }
+
+  const attachedSchedules = familySchedules.filter((schedule) =>
+    attachedScheduleIds.includes(schedule.id)
+  );
+  const today = todayISO();
+  const attachableSchedules = familySchedules.filter(
+    (schedule) =>
+      !attachedScheduleIds.includes(schedule.id) &&
+      (!schedule.endDate || schedule.endDate >= today)
+  );
 
   return (
     <>
@@ -66,6 +88,78 @@ export default async function ChildPage({ params }: Props) {
               Save Changes
             </Button>
           </form>
+        </CardContent>
+      </Card>
+
+      <Card className="mb-4">
+        <CardHeader>
+          <div className="flex items-center justify-between gap-2">
+            <CardTitle className="text-base">Schedules</CardTitle>
+            <Button asChild size="sm" variant="outline">
+              <Link
+                href={`/family/${familyId}/schedules/new?childId=${childId}&redirectTo=/family/${familyId}/children/${childId}`}
+              >
+                Create New Schedule
+              </Link>
+            </Button>
+          </div>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {attachedSchedules.length === 0 ? (
+            <p className="text-sm text-muted-foreground">
+              No schedules attached yet.
+            </p>
+          ) : (
+            <div className="overflow-hidden rounded-lg border">
+              {attachedSchedules.map((schedule, index) => (
+                <div
+                  key={schedule.id}
+                  className={`px-4 py-3 text-sm ${
+                    index < attachedSchedules.length - 1 ? "border-b" : ""
+                  }`}
+                >
+                  <Link
+                    href={`/family/${familyId}/schedules/${schedule.id}`}
+                    className="font-medium underline-offset-2 hover:underline"
+                  >
+                    {schedule.name}
+                  </Link>
+                  <p className="text-xs text-muted-foreground">
+                    {describeSchedule(schedule)}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    Default cost: {formatCents(schedule.defaultCostCents)}
+                  </p>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {attachableSchedules.length > 0 && (
+            <form action={attachScheduleToChild} className="space-y-2">
+              <input type="hidden" name="familyId" value={familyId} />
+              <input type="hidden" name="childId" value={childId} />
+              <Label htmlFor="scheduleId">Attach active schedule</Label>
+              <div className="flex gap-2">
+                <select
+                  id="scheduleId"
+                  name="scheduleId"
+                  className="w-full rounded-md border bg-background px-3 py-2 text-sm"
+                  required
+                >
+                  <option value="">Select a schedule</option>
+                  {attachableSchedules.map((schedule) => (
+                    <option key={schedule.id} value={schedule.id}>
+                      {schedule.name} — {describeSchedule(schedule)}
+                    </option>
+                  ))}
+                </select>
+                <Button type="submit" variant="outline">
+                  Attach
+                </Button>
+              </div>
+            </form>
+          )}
         </CardContent>
       </Card>
 

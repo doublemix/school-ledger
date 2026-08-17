@@ -83,12 +83,15 @@ export default async function FamilyPage({ params }: Props) {
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             <DropdownMenuItem asChild>
+              <Link href={`/family/${familyId}/schedules/new`}>Create schedule</Link>
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem asChild>
               <Link href={`/family/${familyId}/attendance/new`}>Log attendance</Link>
             </DropdownMenuItem>
             <DropdownMenuItem asChild>
               <Link href={`/family/${familyId}/payments/new`}>Record payment</Link>
             </DropdownMenuItem>
-            <DropdownMenuSeparator />
             <DropdownMenuItem asChild>
               <Link href={`/family/${familyId}/ledger`}>All transactions</Link>
             </DropdownMenuItem>

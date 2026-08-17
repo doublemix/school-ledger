@@ -3,9 +3,9 @@ import {
   text,
   timestamp,
   uuid,
-  numeric,
   integer,
   pgEnum,
+  uniqueIndex,
 } from "drizzle-orm/pg-core";
 import { relations } from "drizzle-orm";
 
@@ -21,6 +21,17 @@ export const transactionTypeEnum = pgEnum("transaction_type", [
 export const familyMemberRoleEnum = pgEnum("family_member_role", [
   "owner",
   "member",
+]);
+
+export const scheduleExceptionTypeEnum = pgEnum("schedule_exception_type", [
+  "add",
+  "remove",
+  "move",
+]);
+
+export const scheduleAttendanceStatusEnum = pgEnum("schedule_attendance_status", [
+  "present",
+  "absent",
 ]);
 
 // ---------------------------------------------------------------------------
@@ -177,6 +188,96 @@ export const payments = pgTable("payments", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+export const schedules = pgTable("schedules", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  familyId: uuid("family_id")
+    .notNull()
+    .references(() => families.id, { onDelete: "cascade" }),
+  name: text("name").notNull(),
+  startDate: text("start_date").notNull(),
+  endDate: text("end_date"),
+  timeOfDay: text("time_of_day"),
+  defaultCostCents: integer("default_cost_cents").notNull().default(0),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const scheduleWeekdays = pgTable(
+  "schedule_weekdays",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    scheduleId: uuid("schedule_id")
+      .notNull()
+      .references(() => schedules.id, { onDelete: "cascade" }),
+    dayOfWeek: integer("day_of_week").notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => ({
+    scheduleDayUnique: uniqueIndex("schedule_weekdays_schedule_day_idx").on(
+      table.scheduleId,
+      table.dayOfWeek
+    ),
+  })
+);
+
+export const scheduleChildren = pgTable(
+  "schedule_children",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    scheduleId: uuid("schedule_id")
+      .notNull()
+      .references(() => schedules.id, { onDelete: "cascade" }),
+    childId: uuid("child_id")
+      .notNull()
+      .references(() => children.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => ({
+    scheduleChildUnique: uniqueIndex("schedule_children_schedule_child_idx").on(
+      table.scheduleId,
+      table.childId
+    ),
+  })
+);
+
+export const scheduleExceptions = pgTable("schedule_exceptions", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  scheduleId: uuid("schedule_id")
+    .notNull()
+    .references(() => schedules.id, { onDelete: "cascade" }),
+  type: scheduleExceptionTypeEnum("type").notNull(),
+  effectiveDate: text("effective_date").notNull(),
+  originalDate: text("original_date"),
+  timeOfDay: text("time_of_day"),
+  notes: text("notes"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const scheduleAttendanceRecords = pgTable(
+  "schedule_attendance_records",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    scheduleId: uuid("schedule_id")
+      .notNull()
+      .references(() => schedules.id, { onDelete: "cascade" }),
+    childId: uuid("child_id")
+      .notNull()
+      .references(() => children.id, { onDelete: "cascade" }),
+    occurrenceDate: text("occurrence_date").notNull(),
+    status: scheduleAttendanceStatusEnum("status").notNull(),
+    attendanceId: uuid("attendance_id").references(() => attendances.id, {
+      onDelete: "set null",
+    }),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  },
+  (table) => ({
+    scheduleAttendanceUnique: uniqueIndex(
+      "schedule_attendance_records_schedule_child_date_idx"
+    ).on(table.scheduleId, table.childId, table.occurrenceDate),
+  })
+);
+
 // ---------------------------------------------------------------------------
 // Invitations
 // ---------------------------------------------------------------------------
@@ -244,6 +345,7 @@ export const familiesRelations = relations(families, ({ one, many }) => ({
   children: many(children),
   attendances: many(attendances),
   payments: many(payments),
+  schedules: many(schedules),
   invitations: many(invitations),
 }));
 
@@ -264,6 +366,8 @@ export const childrenRelations = relations(children, ({ one, many }) => ({
     references: [families.id],
   }),
   attendances: many(attendances),
+  scheduleChildren: many(scheduleChildren),
+  scheduleAttendanceRecords: many(scheduleAttendanceRecords),
 }));
 
 export const attendancesRelations = relations(attendances, ({ one }) => ({
@@ -283,6 +387,69 @@ export const paymentsRelations = relations(payments, ({ one }) => ({
     references: [families.id],
   }),
 }));
+
+export const schedulesRelations = relations(schedules, ({ one, many }) => ({
+  family: one(families, {
+    fields: [schedules.familyId],
+    references: [families.id],
+  }),
+  weekdays: many(scheduleWeekdays),
+  children: many(scheduleChildren),
+  exceptions: many(scheduleExceptions),
+  attendanceRecords: many(scheduleAttendanceRecords),
+}));
+
+export const scheduleWeekdaysRelations = relations(
+  scheduleWeekdays,
+  ({ one }) => ({
+    schedule: one(schedules, {
+      fields: [scheduleWeekdays.scheduleId],
+      references: [schedules.id],
+    }),
+  })
+);
+
+export const scheduleChildrenRelations = relations(
+  scheduleChildren,
+  ({ one }) => ({
+    schedule: one(schedules, {
+      fields: [scheduleChildren.scheduleId],
+      references: [schedules.id],
+    }),
+    child: one(children, {
+      fields: [scheduleChildren.childId],
+      references: [children.id],
+    }),
+  })
+);
+
+export const scheduleExceptionsRelations = relations(
+  scheduleExceptions,
+  ({ one }) => ({
+    schedule: one(schedules, {
+      fields: [scheduleExceptions.scheduleId],
+      references: [schedules.id],
+    }),
+  })
+);
+
+export const scheduleAttendanceRecordsRelations = relations(
+  scheduleAttendanceRecords,
+  ({ one }) => ({
+    schedule: one(schedules, {
+      fields: [scheduleAttendanceRecords.scheduleId],
+      references: [schedules.id],
+    }),
+    child: one(children, {
+      fields: [scheduleAttendanceRecords.childId],
+      references: [children.id],
+    }),
+    attendance: one(attendances, {
+      fields: [scheduleAttendanceRecords.attendanceId],
+      references: [attendances.id],
+    }),
+  })
+);
 
 export const invitationsRelations = relations(invitations, ({ one }) => ({
   family: one(families, {
