@@ -56,17 +56,46 @@ export const {
         );
         if (!valid) return null;
 
-        return { id: user.id, name: user.name, email: user.email };
+        return { id: user.id, name: user.name, email: user.email, image: user.image };
       },
     }),
   ],
   callbacks: {
-    jwt({ token, user }) {
-      if (user) token.id = user.id;
+    async jwt({ token, user }) {
+      if (user) {
+        token.id = user.id;
+        token.name = user.name;
+        token.email = user.email;
+        token.image = user.image;
+      }
+
+      if (token.id) {
+        const [dbUser] = await db
+          .select({
+            name: users.name,
+            email: users.email,
+            image: users.image,
+          })
+          .from(users)
+          .where(eq(users.id, token.id as string))
+          .limit(1);
+
+        if (dbUser) {
+          token.name = dbUser.name;
+          token.email = dbUser.email;
+          token.image = dbUser.image;
+        }
+      }
+
       return token;
     },
     session({ session, token }) {
       if (token.id) session.user.id = token.id as string;
+      if (typeof token.name === "string") session.user.name = token.name;
+      if (typeof token.email === "string") session.user.email = token.email;
+      if (typeof token.image === "string" || token.image === null) {
+        session.user.image = token.image;
+      }
       return session;
     },
   },

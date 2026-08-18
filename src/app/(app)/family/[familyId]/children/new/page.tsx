@@ -41,6 +41,16 @@ export default function NewChildPage() {
             </div>
 
             <div className="space-y-1.5">
+              <Label htmlFor="imageUrl">Photo URL (optional)</Label>
+              <Input
+                id="imageUrl"
+                name="imageUrl"
+                type="url"
+                placeholder="https://..."
+              />
+            </div>
+
+            <div className="space-y-1.5">
               <Label htmlFor="dateOfBirth">Date of birth (optional)</Label>
               <Input id="dateOfBirth" name="dateOfBirth" type="date" />
             </div>

@@ -117,6 +117,7 @@ export async function getFamilySchedules(familyId: string) {
         childId: scheduleChildren.childId,
         childFirstName: children.firstName,
         childLastName: children.lastName,
+        childImageUrl: children.imageUrl,
       })
       .from(scheduleChildren)
       .innerJoin(children, eq(scheduleChildren.childId, children.id))
@@ -351,6 +352,7 @@ export async function getPendingScheduleOccurrences(familyId: string) {
     familyId: string;
     childId: string;
     childName: string;
+    childImageUrl: string | null;
     scheduleName: string;
     occurrenceDate: string;
     timeOfDay: string | null;
@@ -386,6 +388,7 @@ export async function getPendingScheduleOccurrences(familyId: string) {
           familyId,
           childId: assignedChild.childId,
           childName: `${assignedChild.childFirstName} ${assignedChild.childLastName}`,
+          childImageUrl: assignedChild.childImageUrl,
           scheduleName: schedule.name,
           occurrenceDate,
           timeOfDay: schedule.timeOfDay,

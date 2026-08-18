@@ -152,14 +152,25 @@ export default async function FamilyPage({ params }: Props) {
                   index < childList.length - 1 ? "border-b" : ""
                 }`}
               >
-                <p className="text-sm font-medium">
-                  {child.firstName} {child.lastName}
-                </p>
-                {child.dateOfBirth && (
-                  <p className="text-xs text-muted-foreground">
-                    Born {formatDate(child.dateOfBirth)}
-                  </p>
-                )}
+                <div className={child.imageUrl ? "flex items-center gap-3" : ""}>
+                  {child.imageUrl && (
+                    <img
+                      src={child.imageUrl}
+                      alt={`${child.firstName} ${child.lastName}`}
+                      className="h-10 w-10 rounded-full object-cover"
+                    />
+                  )}
+                  <div>
+                    <p className="text-sm font-medium">
+                      {child.firstName} {child.lastName}
+                    </p>
+                    {child.dateOfBirth && (
+                      <p className="text-xs text-muted-foreground">
+                        Born {formatDate(child.dateOfBirth)}
+                      </p>
+                    )}
+                  </div>
+                </div>
               </Link>
             ))}
           </div>

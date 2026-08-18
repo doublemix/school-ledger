@@ -5,6 +5,7 @@ import {
   getUserFamilies,
   requireAuth,
   setDefaultFamily,
+  updateProfileImage,
 } from "@/actions/auth";
 import { PageHeader } from "@/components/page-header";
 import {
@@ -16,6 +17,9 @@ import {
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Plus } from "lucide-react";
 
 export default async function AccountPage() {
@@ -24,6 +28,15 @@ export default async function AccountPage() {
     getUserFamilies(user.id),
     getUserDefaultFamilyId(user.id),
   ]);
+
+  const initials = user.name
+    ? user.name
+        .split(" ")
+        .map((value) => value[0])
+        .join("")
+        .toUpperCase()
+        .slice(0, 2)
+    : "?";
 
   return (
     <>
@@ -34,6 +47,35 @@ export default async function AccountPage() {
           <CardTitle className="text-base">Profile</CardTitle>
           <CardDescription>{user.email}</CardDescription>
         </CardHeader>
+        <CardContent>
+          <form action={updateProfileImage} className="space-y-3">
+            <div className="flex items-center gap-3">
+              <Avatar className="h-12 w-12">
+                {user.image && <AvatarImage src={user.image} />}
+                <AvatarFallback>{initials}</AvatarFallback>
+              </Avatar>
+              <p className="text-sm text-muted-foreground">
+                Profile picture shown in the top-right menu.
+              </p>
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="imageUrl">Profile photo URL (optional)</Label>
+              <Input
+                id="imageUrl"
+                name="imageUrl"
+                type="url"
+                placeholder="https://..."
+                defaultValue={user.image ?? ""}
+              />
+              <p className="text-xs text-muted-foreground">
+                Use any hosted image URL. You can leave this blank to remove it.
+              </p>
+            </div>
+            <Button type="submit" size="sm" variant="outline">
+              Save Profile Image
+            </Button>
+          </form>
+        </CardContent>
       </Card>
 
       <Card>

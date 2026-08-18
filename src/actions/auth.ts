@@ -57,7 +57,12 @@ export async function registerUser(formData: FormData) {
 export async function requireAuth() {
   const session = await auth();
   if (!session?.user?.id) redirect("/login");
-  return session.user as { id: string; name?: string | null; email?: string | null };
+  return session.user as {
+    id: string;
+    name?: string | null;
+    email?: string | null;
+    image?: string | null;
+  };
 }
 
 export async function getUserFamilies(userId: string) {
@@ -249,6 +254,33 @@ export async function deleteFamily(formData: FormData) {
       })
       .where(eq(userPreferences.userId, user.id));
   }
+
+  redirect("/account");
+}
+
+export async function updateProfileImage(formData: FormData) {
+  const user = await requireAuth();
+  const imageUrl = formData.get("imageUrl");
+
+  if (typeof imageUrl !== "string") {
+    throw new Error("Missing image URL.");
+  }
+
+  const normalizedImageUrl = imageUrl.trim();
+  if (normalizedImageUrl.length > 0) {
+    const parsedUrl = z.string().url().safeParse(normalizedImageUrl);
+    if (!parsedUrl.success) {
+      throw new Error("Profile image must be a valid URL.");
+    }
+  }
+
+  await db
+    .update(users)
+    .set({
+      image: normalizedImageUrl.length > 0 ? normalizedImageUrl : null,
+      updatedAt: new Date(),
+    })
+    .where(eq(users.id, user.id));
 
   redirect("/account");
 }

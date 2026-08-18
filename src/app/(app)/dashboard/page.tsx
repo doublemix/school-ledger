@@ -172,10 +172,21 @@ export default async function DashboardPage({ searchParams }: Props) {
               <Card key={`${occurrence.scheduleId}:${occurrence.childId}:${occurrence.occurrenceDate}`}>
                 <CardContent className="py-4">
                   <div className="mb-3">
+                  <div
+                    className={occurrence.childImageUrl ? "mb-1 flex items-center gap-3" : "mb-1"}
+                  >
+                    {occurrence.childImageUrl && (
+                      <img
+                        src={occurrence.childImageUrl}
+                        alt={occurrence.childName}
+                        className="h-9 w-9 rounded-full object-cover"
+                      />
+                    )}
                     <p className="font-medium">{occurrence.childName}</p>
-                    <p className="text-sm text-muted-foreground">
-                      {occurrence.scheduleName} • {formatDate(occurrence.occurrenceDate)}
-                      {occurrence.timeOfDay ? ` • ${occurrence.timeOfDay}` : ""}
+                  </div>
+                  <p className="text-sm text-muted-foreground">
+                    {occurrence.scheduleName} • {formatDate(occurrence.occurrenceDate)}
+                    {occurrence.timeOfDay ? ` • ${occurrence.timeOfDay}` : ""}
                     </p>
                     <p className="text-xs text-muted-foreground">
                       Charge if attended: {formatCents(occurrence.defaultCostCents)}

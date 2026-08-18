@@ -62,16 +62,25 @@ export default async function ChildrenPage({ params }: Props) {
             >
               <Link
                 href={`/family/${familyId}/children/${child.id}`}
-                className="min-w-0 flex-1"
+                className={`min-w-0 flex-1 ${child.imageUrl ? "flex items-center gap-3" : ""}`}
               >
-                <p className="text-sm font-medium">
-                  {child.firstName} {child.lastName}
-                </p>
-                {child.dateOfBirth && (
-                  <p className="text-xs text-muted-foreground">
-                    Born {formatDate(child.dateOfBirth)}
-                  </p>
+                {child.imageUrl && (
+                  <img
+                    src={child.imageUrl}
+                    alt={`${child.firstName} ${child.lastName}`}
+                    className="h-10 w-10 rounded-full object-cover"
+                  />
                 )}
+                <div>
+                  <p className="text-sm font-medium">
+                    {child.firstName} {child.lastName}
+                  </p>
+                  {child.dateOfBirth && (
+                    <p className="text-xs text-muted-foreground">
+                      Born {formatDate(child.dateOfBirth)}
+                    </p>
+                  )}
+                </div>
               </Link>
               <form action={deleteChild.bind(null, child.id, familyId)}>
                 <Button

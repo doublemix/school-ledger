@@ -72,6 +72,7 @@ const addChildSchema = z.object({
   familyId: z.string().uuid(),
   firstName: z.string().min(1),
   lastName: z.string().min(1),
+  imageUrl: z.string().url().optional(),
   dateOfBirth: z.string().optional(),
 });
 
@@ -80,6 +81,7 @@ const updateChildSchema = z.object({
   familyId: z.string().uuid(),
   firstName: z.string().min(1),
   lastName: z.string().min(1),
+  imageUrl: z.string().url().optional(),
   dateOfBirth: z.string().optional(),
 });
 
@@ -91,6 +93,7 @@ export async function addChild(
     familyId: formData.get("familyId"),
     firstName: formData.get("firstName"),
     lastName: formData.get("lastName"),
+    imageUrl: formData.get("imageUrl") || undefined,
     dateOfBirth: formData.get("dateOfBirth") || undefined,
   });
 
@@ -123,6 +126,7 @@ export async function updateChild(formData: FormData) {
     familyId: formData.get("familyId"),
     firstName: formData.get("firstName"),
     lastName: formData.get("lastName"),
+    imageUrl: formData.get("imageUrl") || undefined,
     dateOfBirth: formData.get("dateOfBirth") || undefined,
   });
 
@@ -130,7 +134,8 @@ export async function updateChild(formData: FormData) {
     throw new Error(parsed.error.issues[0].message);
   }
 
-  const { childId, familyId, firstName, lastName, dateOfBirth } = parsed.data;
+  const { childId, familyId, firstName, lastName, imageUrl, dateOfBirth } =
+    parsed.data;
 
   await assertFamilyAccess(familyId);
 
@@ -149,6 +154,7 @@ export async function updateChild(formData: FormData) {
     .set({
       firstName,
       lastName,
+      imageUrl: imageUrl ?? null,
       dateOfBirth,
       updatedAt: new Date(),
     })

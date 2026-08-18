@@ -151,6 +151,7 @@ export const children = pgTable("children", {
     .references(() => families.id, { onDelete: "cascade" }),
   firstName: text("first_name").notNull(),
   lastName: text("last_name").notNull(),
+  imageUrl: text("image_url"),
   dateOfBirth: text("date_of_birth"), // ISO date string YYYY-MM-DD
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
