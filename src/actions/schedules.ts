@@ -21,6 +21,7 @@ import {
 import { requireAuth } from "@/actions/auth";
 import { dollarsToCents, todayISO } from "@/lib/money";
 import { generateScheduleDates } from "@/lib/schedules";
+import { getImagesByIds } from "@/lib/image-relations";
 
 async function assertFamilyAccess(familyId: string) {
   const user = await requireAuth();
@@ -117,7 +118,7 @@ export async function getFamilySchedules(familyId: string) {
         childId: scheduleChildren.childId,
         childFirstName: children.firstName,
         childLastName: children.lastName,
-        childImageUrl: children.imageUrl,
+        childImageId: children.imageId,
       })
       .from(scheduleChildren)
       .innerJoin(children, eq(scheduleChildren.childId, children.id))
@@ -358,6 +359,14 @@ export async function getPendingScheduleOccurrences(familyId: string) {
     timeOfDay: string | null;
     defaultCostCents: number;
   }> = [];
+  const allImageIds = [
+    ...new Set(
+      familySchedules.flatMap((schedule) =>
+        schedule.children.map((assignedChild) => assignedChild.childImageId)
+      )
+    ),
+  ];
+  const childImageMap = await getImagesByIds(allImageIds);
 
   for (const schedule of familySchedules) {
     const occurrenceDates = generateScheduleDates(
@@ -388,7 +397,10 @@ export async function getPendingScheduleOccurrences(familyId: string) {
           familyId,
           childId: assignedChild.childId,
           childName: `${assignedChild.childFirstName} ${assignedChild.childLastName}`,
-          childImageUrl: assignedChild.childImageUrl,
+          childImageUrl:
+            assignedChild.childImageId
+              ? childImageMap.get(assignedChild.childImageId)?.imageUrl ?? null
+              : null,
           scheduleName: schedule.name,
           occurrenceDate,
           timeOfDay: schedule.timeOfDay,

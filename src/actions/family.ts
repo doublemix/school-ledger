@@ -8,6 +8,7 @@ import {
   families,
   familyMembers,
   payments,
+  images,
 } from "@/db/schema";
 import { requireAuth } from "./auth";
 import { eq, and, desc, sum } from "drizzle-orm";
@@ -15,6 +16,11 @@ import { dollarsToCents } from "@/lib/money";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { resolveImageUpdate } from "@/lib/image-storage";
+import {
+  getImageById,
+  getImagesByIds,
+  saveImageById,
+} from "@/lib/image-relations";
 
 /** Verify the current user has access to the given family */
 async function assertFamilyAccess(familyId: string) {
@@ -59,10 +65,17 @@ export async function getFamilyWithBalance(familyId: string) {
 
 export async function getFamilyChildren(familyId: string) {
   await assertFamilyAccess(familyId);
-  return db
+  const rows = await db
     .select()
     .from(children)
     .where(eq(children.familyId, familyId));
+
+  const imageMap = await getImagesByIds(rows.map((row) => row.imageId));
+
+  return rows.map((row) => ({
+    ...row,
+    imageUrl: row.imageId ? imageMap.get(row.imageId)?.imageUrl ?? null : null,
+  }));
 }
 
 // ---------------------------------------------------------------------------
@@ -115,14 +128,14 @@ export async function addChild(
     return { error: error instanceof Error ? error.message : "Image update failed." };
   }
 
+  const imageId = await saveImageById(null, resolvedImage);
+
   await db.insert(children).values({
     familyId: parsed.data.familyId,
     firstName: parsed.data.firstName,
     lastName: parsed.data.lastName,
     dateOfBirth: parsed.data.dateOfBirth,
-    imageUrl: resolvedImage.imageUrl,
-    imageSource: resolvedImage.imageSource,
-    imageBlobPath: resolvedImage.imageBlobPath,
+    imageId,
   });
 
   redirect(`/family/${parsed.data.familyId}/children`);
@@ -137,7 +150,12 @@ export async function getFamilyChild(familyId: string, childId: string) {
     .where(and(eq(children.familyId, familyId), eq(children.id, childId)))
     .limit(1);
 
-  return child ?? null;
+  if (!child) {
+    return null;
+  }
+
+  const image = await getImageById(child.imageId);
+  return { ...child, imageUrl: image.imageUrl };
 }
 
 export async function updateChild(formData: FormData) {
@@ -160,9 +178,7 @@ export async function updateChild(formData: FormData) {
   const [existing] = await db
     .select({
       id: children.id,
-      imageUrl: children.imageUrl,
-      imageSource: children.imageSource,
-      imageBlobPath: children.imageBlobPath,
+      imageId: children.imageId,
     })
     .from(children)
     .where(and(eq(children.id, childId), eq(children.familyId, familyId)))
@@ -172,27 +188,29 @@ export async function updateChild(formData: FormData) {
     throw new Error("Child not found.");
   }
 
+  const existingImage = await getImageById(existing.imageId);
+
   const resolvedImage = await resolveImageUpdate({
     imageAction: formData.get("imageAction"),
     imageUrlInput: formData.get("imageUrlInput"),
     imageFile: formData.get("imageFile"),
     existingImage: {
-      imageUrl: existing.imageUrl,
-      imageSource: existing.imageSource,
-      imageBlobPath: existing.imageBlobPath,
+      imageUrl: existingImage.imageUrl,
+      imageSource: existingImage.imageSource,
+      imageBlobPath: existingImage.imageBlobPath,
     },
     folder: "children",
     keyPrefix: childId,
   });
+
+  const nextImageId = await saveImageById(existing.imageId, resolvedImage);
 
   await db
     .update(children)
     .set({
       firstName,
       lastName,
-      imageUrl: resolvedImage.imageUrl,
-      imageSource: resolvedImage.imageSource,
-      imageBlobPath: resolvedImage.imageBlobPath,
+      imageId: nextImageId,
       dateOfBirth,
       updatedAt: new Date(),
     })
@@ -203,6 +221,16 @@ export async function updateChild(formData: FormData) {
 
 export async function deleteChild(childId: string, familyId: string) {
   await assertFamilyAccess(familyId);
+  const [child] = await db
+    .select({ imageId: children.imageId })
+    .from(children)
+    .where(and(eq(children.id, childId), eq(children.familyId, familyId)))
+    .limit(1);
+
+  if (child?.imageId) {
+    await db.delete(images).where(eq(images.id, child.imageId));
+  }
+
   await db.delete(children).where(eq(children.id, childId));
   redirect(`/family/${familyId}/children`);
 }
@@ -284,7 +312,7 @@ export async function addAttendance(
 
 export async function getFamilyAttendances(familyId: string) {
   await assertFamilyAccess(familyId);
-  return db
+  const rows = await db
     .select({
       attendance: attendances,
       child: children,
@@ -293,6 +321,19 @@ export async function getFamilyAttendances(familyId: string) {
     .innerJoin(children, eq(attendances.childId, children.id))
     .where(eq(attendances.familyId, familyId))
     .orderBy(desc(attendances.attendanceDate));
+
+  const imageIds = [...new Set(rows.map((row) => row.child.imageId))];
+  const imageMap = await getImagesByIds(imageIds);
+
+  return rows.map((row) => ({
+    ...row,
+    child: {
+      ...row.child,
+      imageUrl: row.child.imageId
+        ? imageMap.get(row.child.imageId)?.imageUrl ?? null
+        : null,
+    },
+  }));
 }
 
 export async function deleteAttendance(

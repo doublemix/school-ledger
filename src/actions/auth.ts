@@ -14,6 +14,7 @@ import bcrypt from "bcryptjs";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { resolveImageUpdate } from "@/lib/image-storage";
+import { getImageById, saveImageById } from "@/lib/image-relations";
 
 const registerSchema = z.object({
   name: z.string().min(1, "Name is required"),
@@ -261,39 +262,38 @@ export async function deleteFamily(formData: FormData) {
 
 export async function updateProfileImage(formData: FormData) {
   const user = await requireAuth();
-  const [existing] = await db
-    .select({
-      image: users.image,
-      imageSource: users.imageSource,
-      imageBlobPath: users.imageBlobPath,
-    })
+  const [existingUser] = await db
+    .select({ imageId: users.imageId })
     .from(users)
     .where(eq(users.id, user.id))
     .limit(1);
 
-  if (!existing) {
+  if (!existingUser) {
     throw new Error("User not found.");
   }
+
+  const existingImage = await getImageById(existingUser.imageId);
 
   const resolvedImage = await resolveImageUpdate({
     imageAction: formData.get("imageAction"),
     imageUrlInput: formData.get("imageUrlInput"),
     imageFile: formData.get("imageFile"),
     existingImage: {
-      imageUrl: existing.image,
-      imageSource: existing.imageSource,
-      imageBlobPath: existing.imageBlobPath,
+      imageUrl: existingImage.imageUrl,
+      imageSource: existingImage.imageSource,
+      imageBlobPath: existingImage.imageBlobPath,
     },
     folder: "profiles",
     keyPrefix: user.id,
   });
 
+  const nextImageId = await saveImageById(existingUser.imageId, resolvedImage);
+
   await db
     .update(users)
     .set({
       image: resolvedImage.imageUrl,
-      imageSource: resolvedImage.imageSource,
-      imageBlobPath: resolvedImage.imageBlobPath,
+      imageId: nextImageId,
       updatedAt: new Date(),
     })
     .where(eq(users.id, user.id));

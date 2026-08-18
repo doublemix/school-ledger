@@ -23,6 +23,11 @@ export const familyMemberRoleEnum = pgEnum("family_member_role", [
   "member",
 ]);
 
+export const imageStorageSourceEnum = pgEnum("image_storage_source", [
+  "url",
+  "blob",
+]);
+
 export const scheduleExceptionTypeEnum = pgEnum("schedule_exception_type", [
   "add",
   "remove",
@@ -46,8 +51,7 @@ export const users = pgTable("user_accounts", {
   email: text("email").unique(),
   emailVerified: timestamp("email_verified", { mode: "date" }),
   image: text("image"),
-  imageSource: text("image_source"),
-  imageBlobPath: text("image_blob_path"),
+  imageId: uuid("image_id").references(() => images.id, { onDelete: "set null" }),
   passwordHash: text("password_hash"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
@@ -153,13 +157,21 @@ export const children = pgTable("children", {
     .references(() => families.id, { onDelete: "cascade" }),
   firstName: text("first_name").notNull(),
   lastName: text("last_name").notNull(),
-  imageUrl: text("image_url"),
-  imageSource: text("image_source"),
-  imageBlobPath: text("image_blob_path"),
+  imageId: uuid("image_id").references(() => images.id, { onDelete: "set null" }),
   dateOfBirth: text("date_of_birth"), // ISO date string YYYY-MM-DD
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
+
+export const images = pgTable("images", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  url: text("url").notNull(),
+  storageSource: imageStorageSourceEnum("storage_source").notNull(),
+  blobPath: text("blob_path"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
 
 export const attendances = pgTable("attendances", {
   id: uuid("id").primaryKey().defaultRandom(),
@@ -317,10 +329,14 @@ export const userPreferences = pgTable("user_preferences", {
 // Relations
 // ---------------------------------------------------------------------------
 
-export const usersRelations = relations(users, ({ many }) => ({
+export const usersRelations = relations(users, ({ many, one }) => ({
   familyMembers: many(familyMembers),
   accounts: many(accounts),
   sessions: many(sessions),
+  image: one(images, {
+    fields: [users.imageId],
+    references: [images.id],
+  }),
 }));
 
 export const ledgerAccountsRelations = relations(
@@ -370,10 +386,16 @@ export const childrenRelations = relations(children, ({ one, many }) => ({
     fields: [children.familyId],
     references: [families.id],
   }),
+  image: one(images, {
+    fields: [children.imageId],
+    references: [images.id],
+  }),
   attendances: many(attendances),
   scheduleChildren: many(scheduleChildren),
   scheduleAttendanceRecords: many(scheduleAttendanceRecords),
 }));
+
+export const imagesRelations = relations(images, () => ({}));
 
 export const attendancesRelations = relations(attendances, ({ one }) => ({
   child: one(children, {
