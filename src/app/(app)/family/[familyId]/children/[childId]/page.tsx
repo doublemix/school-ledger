@@ -13,7 +13,7 @@ import { Label } from "@/components/ui/label";
 import { PageHeader } from "@/components/page-header";
 import { formatCents, todayISO } from "@/lib/money";
 import { describeSchedule } from "@/lib/schedules";
-import { ImagePickerPopover } from "@/components/image-picker-popover";
+import { ChildImageEditor } from "../child-image-editor";
 
 interface Props {
   params: Promise<{ familyId: string; childId: string }>;
@@ -55,10 +55,11 @@ export default async function ChildPage({ params }: Props) {
             <input type="hidden" name="familyId" value={familyId} />
             <input type="hidden" name="childId" value={childId} />
 
-            <ImagePickerPopover
+            <ChildImageEditor
               currentImageUrl={child.imageUrl ?? null}
+              childId={childId}
+              familyId={familyId}
               fallbackLabel={`${child.firstName} ${child.lastName}`}
-              entityLabel="Child image"
             />
 
             <div className="space-y-1.5">

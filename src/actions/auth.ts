@@ -298,5 +298,5 @@ export async function updateProfileImage(formData: FormData) {
     })
     .where(eq(users.id, user.id));
 
-  redirect("/account");
+  return { imageUrl: resolvedImage.imageUrl };
 }

@@ -8,7 +8,6 @@ import { SubmitButton } from "@/components/submit-button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { ImagePickerPopover } from "@/components/image-picker-popover";
 
 export default function NewChildPage() {
   const params = useParams<{ familyId: string }>();
@@ -31,12 +30,6 @@ export default function NewChildPage() {
                 {state.error}
               </p>
             )}
-
-            <ImagePickerPopover
-              currentImageUrl={null}
-              fallbackLabel="Child"
-              entityLabel="Child image"
-            />
 
             <div className="space-y-1.5">
               <Label htmlFor="firstName">First name</Label>

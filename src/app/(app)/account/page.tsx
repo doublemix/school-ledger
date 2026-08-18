@@ -5,7 +5,6 @@ import {
   getUserFamilies,
   requireAuth,
   setDefaultFamily,
-  updateProfileImage,
 } from "@/actions/auth";
 import { PageHeader } from "@/components/page-header";
 import {
@@ -18,7 +17,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
-import { ImagePickerPopover } from "@/components/image-picker-popover";
+import { ProfileImageEditor } from "./profile-image-editor";
 
 export default async function AccountPage() {
   const user = await requireAuth();
@@ -37,20 +36,10 @@ export default async function AccountPage() {
           <CardDescription>{user.email}</CardDescription>
         </CardHeader>
         <CardContent>
-          <form action={updateProfileImage} className="space-y-4">
-            <ImagePickerPopover
-              currentImageUrl={user.image ?? null}
-              fallbackLabel={user.name ?? "Profile"}
-              entityLabel="Profile image"
-            />
-            <p className="text-xs text-muted-foreground">
-              Click the circle to upload, use a URL, or remove. Changes are saved
-              when you submit.
-            </p>
-            <Button type="submit" size="sm" variant="outline">
-              Save Profile Image
-            </Button>
-          </form>
+          <ProfileImageEditor
+            currentImageUrl={user.image ?? null}
+            fallbackLabel={user.name ?? "Profile"}
+          />
         </CardContent>
       </Card>
 

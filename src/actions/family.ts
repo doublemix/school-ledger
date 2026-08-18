@@ -219,6 +219,52 @@ export async function updateChild(formData: FormData) {
   redirect(`/family/${familyId}/children/${childId}`);
 }
 
+export async function updateChildImage(formData: FormData) {
+  "use server";
+  const childId = formData.get("childId");
+  const familyId = formData.get("familyId");
+
+  if (typeof childId !== "string" || typeof familyId !== "string") {
+    throw new Error("Missing child or family ID.");
+  }
+
+  await assertFamilyAccess(familyId);
+
+  const [existing] = await db
+    .select({ id: children.id, imageId: children.imageId })
+    .from(children)
+    .where(and(eq(children.id, childId), eq(children.familyId, familyId)))
+    .limit(1);
+
+  if (!existing) {
+    throw new Error("Child not found.");
+  }
+
+  const existingImage = await getImageById(existing.imageId);
+
+  const resolvedImage = await resolveImageUpdate({
+    imageAction: formData.get("imageAction"),
+    imageUrlInput: formData.get("imageUrlInput"),
+    imageFile: formData.get("imageFile"),
+    existingImage: {
+      imageUrl: existingImage.imageUrl,
+      imageSource: existingImage.imageSource,
+      imageBlobPath: existingImage.imageBlobPath,
+    },
+    folder: "children",
+    keyPrefix: childId,
+  });
+
+  const nextImageId = await saveImageById(existing.imageId, resolvedImage);
+
+  await db
+    .update(children)
+    .set({ imageId: nextImageId, updatedAt: new Date() })
+    .where(eq(children.id, childId));
+
+  return { imageUrl: resolvedImage.imageUrl };
+}
+
 export async function deleteChild(childId: string, familyId: string) {
   await assertFamilyAccess(familyId);
   const [child] = await db
