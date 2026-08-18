@@ -13,6 +13,7 @@ import { Label } from "@/components/ui/label";
 import { PageHeader } from "@/components/page-header";
 import { formatCents, todayISO } from "@/lib/money";
 import { describeSchedule } from "@/lib/schedules";
+import { ImagePickerPopover } from "@/components/image-picker-popover";
 
 interface Props {
   params: Promise<{ familyId: string; childId: string }>;
@@ -54,6 +55,12 @@ export default async function ChildPage({ params }: Props) {
             <input type="hidden" name="familyId" value={familyId} />
             <input type="hidden" name="childId" value={childId} />
 
+            <ImagePickerPopover
+              currentImageUrl={child.imageUrl ?? null}
+              fallbackLabel={`${child.firstName} ${child.lastName}`}
+              entityLabel="Child image"
+            />
+
             <div className="space-y-1.5">
               <Label htmlFor="firstName">First name</Label>
               <Input
@@ -71,17 +78,6 @@ export default async function ChildPage({ params }: Props) {
                 name="lastName"
                 required
                 defaultValue={child.lastName}
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="imageUrl">Photo URL (optional)</Label>
-              <Input
-                id="imageUrl"
-                name="imageUrl"
-                type="url"
-                placeholder="https://..."
-                defaultValue={child.imageUrl ?? ""}
               />
             </div>
 

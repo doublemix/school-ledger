@@ -57,13 +57,22 @@ export default async function AttendancePage({ params }: Props) {
             <Card key={attendance.id}>
               <CardHeader className="pb-1">
                 <div className="flex items-start justify-between">
-                  <div>
-                    <CardTitle className="text-sm font-medium">
-                      {child.firstName} {child.lastName}
-                    </CardTitle>
-                    <p className="text-xs text-muted-foreground">
-                      {formatDate(attendance.attendanceDate)}
-                    </p>
+                  <div className={child.imageUrl ? "flex items-center gap-3" : ""}>
+                    {child.imageUrl && (
+                      <img
+                        src={child.imageUrl}
+                        alt={`${child.firstName} ${child.lastName}`}
+                        className="h-9 w-9 rounded-full object-cover"
+                      />
+                    )}
+                    <div>
+                      <CardTitle className="text-sm font-medium">
+                        {child.firstName} {child.lastName}
+                      </CardTitle>
+                      <p className="text-xs text-muted-foreground">
+                        {formatDate(attendance.attendanceDate)}
+                      </p>
+                    </div>
                   </div>
                   <div className="flex items-center gap-2">
                     <span className="text-destructive font-semibold">

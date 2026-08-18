@@ -13,6 +13,7 @@ import { and, eq } from "drizzle-orm";
 import bcrypt from "bcryptjs";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { resolveImageUpdate } from "@/lib/image-storage";
 
 const registerSchema = z.object({
   name: z.string().min(1, "Name is required"),
@@ -260,24 +261,39 @@ export async function deleteFamily(formData: FormData) {
 
 export async function updateProfileImage(formData: FormData) {
   const user = await requireAuth();
-  const imageUrl = formData.get("imageUrl");
+  const [existing] = await db
+    .select({
+      image: users.image,
+      imageSource: users.imageSource,
+      imageBlobPath: users.imageBlobPath,
+    })
+    .from(users)
+    .where(eq(users.id, user.id))
+    .limit(1);
 
-  if (typeof imageUrl !== "string") {
-    throw new Error("Missing image URL.");
+  if (!existing) {
+    throw new Error("User not found.");
   }
 
-  const normalizedImageUrl = imageUrl.trim();
-  if (normalizedImageUrl.length > 0) {
-    const parsedUrl = z.string().url().safeParse(normalizedImageUrl);
-    if (!parsedUrl.success) {
-      throw new Error("Profile image must be a valid URL.");
-    }
-  }
+  const resolvedImage = await resolveImageUpdate({
+    imageAction: formData.get("imageAction"),
+    imageUrlInput: formData.get("imageUrlInput"),
+    imageFile: formData.get("imageFile"),
+    existingImage: {
+      imageUrl: existing.image,
+      imageSource: existing.imageSource,
+      imageBlobPath: existing.imageBlobPath,
+    },
+    folder: "profiles",
+    keyPrefix: user.id,
+  });
 
   await db
     .update(users)
     .set({
-      image: normalizedImageUrl.length > 0 ? normalizedImageUrl : null,
+      image: resolvedImage.imageUrl,
+      imageSource: resolvedImage.imageSource,
+      imageBlobPath: resolvedImage.imageBlobPath,
       updatedAt: new Date(),
     })
     .where(eq(users.id, user.id));

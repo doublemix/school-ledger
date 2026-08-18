@@ -46,6 +46,8 @@ export const users = pgTable("user_accounts", {
   email: text("email").unique(),
   emailVerified: timestamp("email_verified", { mode: "date" }),
   image: text("image"),
+  imageSource: text("image_source"),
+  imageBlobPath: text("image_blob_path"),
   passwordHash: text("password_hash"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
@@ -152,6 +154,8 @@ export const children = pgTable("children", {
   firstName: text("first_name").notNull(),
   lastName: text("last_name").notNull(),
   imageUrl: text("image_url"),
+  imageSource: text("image_source"),
+  imageBlobPath: text("image_blob_path"),
   dateOfBirth: text("date_of_birth"), // ISO date string YYYY-MM-DD
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),

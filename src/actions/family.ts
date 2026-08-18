@@ -14,6 +14,7 @@ import { eq, and, desc, sum } from "drizzle-orm";
 import { dollarsToCents } from "@/lib/money";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { resolveImageUpdate } from "@/lib/image-storage";
 
 /** Verify the current user has access to the given family */
 async function assertFamilyAccess(familyId: string) {
@@ -72,7 +73,6 @@ const addChildSchema = z.object({
   familyId: z.string().uuid(),
   firstName: z.string().min(1),
   lastName: z.string().min(1),
-  imageUrl: z.string().url().optional(),
   dateOfBirth: z.string().optional(),
 });
 
@@ -81,7 +81,6 @@ const updateChildSchema = z.object({
   familyId: z.string().uuid(),
   firstName: z.string().min(1),
   lastName: z.string().min(1),
-  imageUrl: z.string().url().optional(),
   dateOfBirth: z.string().optional(),
 });
 
@@ -93,7 +92,6 @@ export async function addChild(
     familyId: formData.get("familyId"),
     firstName: formData.get("firstName"),
     lastName: formData.get("lastName"),
-    imageUrl: formData.get("imageUrl") || undefined,
     dateOfBirth: formData.get("dateOfBirth") || undefined,
   });
 
@@ -103,7 +101,29 @@ export async function addChild(
 
   await assertFamilyAccess(parsed.data.familyId);
 
-  await db.insert(children).values(parsed.data);
+  let resolvedImage;
+  try {
+    resolvedImage = await resolveImageUpdate({
+      imageAction: formData.get("imageAction"),
+      imageUrlInput: formData.get("imageUrlInput"),
+      imageFile: formData.get("imageFile"),
+      existingImage: { imageUrl: null, imageSource: null, imageBlobPath: null },
+      folder: "children",
+      keyPrefix: `${parsed.data.familyId}-${parsed.data.firstName}-${parsed.data.lastName}`,
+    });
+  } catch (error) {
+    return { error: error instanceof Error ? error.message : "Image update failed." };
+  }
+
+  await db.insert(children).values({
+    familyId: parsed.data.familyId,
+    firstName: parsed.data.firstName,
+    lastName: parsed.data.lastName,
+    dateOfBirth: parsed.data.dateOfBirth,
+    imageUrl: resolvedImage.imageUrl,
+    imageSource: resolvedImage.imageSource,
+    imageBlobPath: resolvedImage.imageBlobPath,
+  });
 
   redirect(`/family/${parsed.data.familyId}/children`);
 }
@@ -126,7 +146,6 @@ export async function updateChild(formData: FormData) {
     familyId: formData.get("familyId"),
     firstName: formData.get("firstName"),
     lastName: formData.get("lastName"),
-    imageUrl: formData.get("imageUrl") || undefined,
     dateOfBirth: formData.get("dateOfBirth") || undefined,
   });
 
@@ -134,13 +153,17 @@ export async function updateChild(formData: FormData) {
     throw new Error(parsed.error.issues[0].message);
   }
 
-  const { childId, familyId, firstName, lastName, imageUrl, dateOfBirth } =
-    parsed.data;
+  const { childId, familyId, firstName, lastName, dateOfBirth } = parsed.data;
 
   await assertFamilyAccess(familyId);
 
   const [existing] = await db
-    .select({ id: children.id })
+    .select({
+      id: children.id,
+      imageUrl: children.imageUrl,
+      imageSource: children.imageSource,
+      imageBlobPath: children.imageBlobPath,
+    })
     .from(children)
     .where(and(eq(children.id, childId), eq(children.familyId, familyId)))
     .limit(1);
@@ -149,12 +172,27 @@ export async function updateChild(formData: FormData) {
     throw new Error("Child not found.");
   }
 
+  const resolvedImage = await resolveImageUpdate({
+    imageAction: formData.get("imageAction"),
+    imageUrlInput: formData.get("imageUrlInput"),
+    imageFile: formData.get("imageFile"),
+    existingImage: {
+      imageUrl: existing.imageUrl,
+      imageSource: existing.imageSource,
+      imageBlobPath: existing.imageBlobPath,
+    },
+    folder: "children",
+    keyPrefix: childId,
+  });
+
   await db
     .update(children)
     .set({
       firstName,
       lastName,
-      imageUrl: imageUrl ?? null,
+      imageUrl: resolvedImage.imageUrl,
+      imageSource: resolvedImage.imageSource,
+      imageBlobPath: resolvedImage.imageBlobPath,
       dateOfBirth,
       updatedAt: new Date(),
     })
