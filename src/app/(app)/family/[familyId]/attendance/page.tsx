@@ -12,7 +12,6 @@ import { PageHeader } from "@/components/page-header";
 import { formatCents, formatDate } from "@/lib/money";
 import { getFullName } from "@/lib/utils";
 import { Plus, Trash2, CalendarX } from "lucide-react";
-import Image from "next/image";
 
 interface Props {
   params: Promise<{ familyId: string }>;

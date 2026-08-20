@@ -24,7 +24,6 @@ import {
 import { Input } from "@/components/ui/input";
 import { formatCents, formatDate } from "@/lib/money";
 import { Plus, Users } from "lucide-react";
-import Image from "next/image";
 import Templated from "@/lib/templated";
 
 interface Props {

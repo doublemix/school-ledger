@@ -12,7 +12,6 @@ import { PageHeader } from "@/components/page-header";
 import { Plus, Trash2, Baby } from "lucide-react";
 import { formatDate } from "@/lib/money";
 import { getFullName } from "@/lib/utils";
-import Image from "next/image";
 
 interface Props {
   params: Promise<{ familyId: string }>;

@@ -4,7 +4,6 @@ import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
 import { Button } from "@/components/ui/button";
 import { Camera, X } from "lucide-react";
-import Image from "next/image";
 
 interface ImageModalProps {
   currentImageUrl: string | null;
