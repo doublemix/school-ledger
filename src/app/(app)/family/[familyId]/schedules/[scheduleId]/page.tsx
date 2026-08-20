@@ -124,9 +124,8 @@ export default async function SchedulePage({ params }: Props) {
               {schedule.exceptions.map((exception, index) => (
                 <div
                   key={exception.id}
-                  className={`px-4 py-3 text-sm ${
-                    index < schedule.exceptions.length - 1 ? "border-b" : ""
-                  }`}
+                  className={`px-4 py-3 text-sm ${index < schedule.exceptions.length - 1 ? "border-b" : ""
+                    }`}
                 >
                   <p className="font-medium">
                     {exception.type} • {exception.effectiveDate}

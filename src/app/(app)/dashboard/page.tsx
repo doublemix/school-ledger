@@ -109,20 +109,18 @@ export default async function DashboardPage({ searchParams }: Props) {
       </div>
 
       <Card
-        className={`mb-6 ${
-          isOwing
+        className={`mb-6 ${isOwing
             ? "border-destructive bg-destructive/5"
             : isCredit
               ? "border-green-500 bg-green-50 dark:bg-green-950/20"
               : ""
-        }`}
+          }`}
       >
         <CardContent className="py-4">
           <p className="text-xs text-muted-foreground">Current Balance</p>
           <p
-            className={`text-3xl font-bold ${
-              isOwing ? "text-destructive" : isCredit ? "text-green-600" : ""
-            }`}
+            className={`text-3xl font-bold ${isOwing ? "text-destructive" : isCredit ? "text-green-600" : ""
+              }`}
           >
             {isOwing ? `-${formatCents(Math.abs(balanceCents))}` : formatCents(balanceCents)}
           </p>
@@ -173,21 +171,21 @@ export default async function DashboardPage({ searchParams }: Props) {
               <Card key={`${occurrence.scheduleId}:${occurrence.childId}:${occurrence.occurrenceDate}`}>
                 <CardContent className="py-4">
                   <div className="mb-3">
-                  <div
-                    className={occurrence.childImageUrl ? "mb-1 flex items-center gap-3" : "mb-1"}
-                  >
-                    {occurrence.childImageUrl && (
-                      <Image
-                        src={occurrence.childImageUrl}
-                        alt={occurrence.childName}
-                        className="h-9 w-9 rounded-full object-cover"
-                      />
-                    )}
-                    <p className="font-medium">{occurrence.childName}</p>
-                  </div>
-                  <p className="text-sm text-muted-foreground">
-                    {occurrence.scheduleName} • {formatDate(occurrence.occurrenceDate)}
-                    {occurrence.timeOfDay ? ` • ${occurrence.timeOfDay}` : ""}
+                    <div
+                      className={occurrence.childImageUrl ? "mb-1 flex items-center gap-3" : "mb-1"}
+                    >
+                      {occurrence.childImageUrl && (
+                        <Image
+                          src={occurrence.childImageUrl}
+                          alt={occurrence.childName}
+                          className="h-9 w-9 rounded-full object-cover"
+                        />
+                      )}
+                      <p className="font-medium">{occurrence.childName}</p>
+                    </div>
+                    <p className="text-sm text-muted-foreground">
+                      {occurrence.scheduleName} • {formatDate(occurrence.occurrenceDate)}
+                      {occurrence.timeOfDay ? ` • ${occurrence.timeOfDay}` : ""}
                     </p>
                     <p className="text-xs text-muted-foreground">
                       Charge if attended: {formatCents(occurrence.defaultCostCents)}

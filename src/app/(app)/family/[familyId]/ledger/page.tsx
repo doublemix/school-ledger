@@ -44,13 +44,12 @@ export default async function LedgerPage({ params }: Props) {
         </CardHeader>
         <CardContent>
           <p
-            className={`text-3xl font-bold ${
-              isOwing
+            className={`text-3xl font-bold ${isOwing
                 ? "text-destructive"
                 : isCredit
-                ? "text-green-600"
-                : ""
-            }`}
+                  ? "text-green-600"
+                  : ""
+              }`}
           >
             {isOwing
               ? `-${formatCents(Math.abs(balanceCents))}`
@@ -94,11 +93,10 @@ export default async function LedgerPage({ params }: Props) {
                   {txn.type}
                 </Badge>
                 <span
-                  className={`font-semibold tabular-nums ${
-                    txn.type === "credit"
+                  className={`font-semibold tabular-nums ${txn.type === "credit"
                       ? "text-green-600"
                       : "text-destructive"
-                  }`}
+                    }`}
                 >
                   {txn.type === "credit" ? "+" : ""}
                   {formatCents(txn.amountCents)}

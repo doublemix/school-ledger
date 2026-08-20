@@ -58,9 +58,8 @@ export default async function ChildrenPage({ params }: Props) {
           {childList.map((child, index) => (
             <div
               key={child.id}
-              className={`flex items-center justify-between px-4 py-3 ${
-                index < childList.length - 1 ? "border-b" : ""
-              }`}
+              className={`flex items-center justify-between px-4 py-3 ${index < childList.length - 1 ? "border-b" : ""
+                }`}
             >
               <Link
                 href={`/family/${familyId}/children/${child.id}`}

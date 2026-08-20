@@ -122,9 +122,8 @@ export default async function ChildPage({ params }: Props) {
               {attachedSchedules.map((schedule, index) => (
                 <div
                   key={schedule.id}
-                  className={`px-4 py-3 text-sm ${
-                    index < attachedSchedules.length - 1 ? "border-b" : ""
-                  }`}
+                  className={`px-4 py-3 text-sm ${index < attachedSchedules.length - 1 ? "border-b" : ""
+                    }`}
                 >
                   <Link
                     href={`/family/${familyId}/schedules/${schedule.id}`}

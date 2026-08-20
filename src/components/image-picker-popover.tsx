@@ -316,7 +316,7 @@ export function ImagePickerPopover({
             </form>
           </div>
         </div>
-      , document.body)}
+        , document.body)}
     </>
   );
 }

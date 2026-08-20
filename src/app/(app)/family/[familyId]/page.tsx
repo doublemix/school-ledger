@@ -105,20 +105,18 @@ export default async function FamilyPage({ params }: Props) {
       </div>
 
       <Card
-        className={`mb-6 ${
-          isOwing
+        className={`mb-6 ${isOwing
             ? "border-destructive bg-destructive/5"
             : isCredit
               ? "border-green-500 bg-green-50 dark:bg-green-950/20"
               : ""
-        }`}
+          }`}
       >
         <CardContent className="py-4">
           <p className="text-xs text-muted-foreground">Current Balance</p>
           <p
-            className={`text-3xl font-bold ${
-              isOwing ? "text-destructive" : isCredit ? "text-green-600" : ""
-            }`}
+            className={`text-3xl font-bold ${isOwing ? "text-destructive" : isCredit ? "text-green-600" : ""
+              }`}
           >
             {isOwing ? `-${formatCents(Math.abs(balanceCents))}` : formatCents(balanceCents)}
           </p>
@@ -150,9 +148,8 @@ export default async function FamilyPage({ params }: Props) {
               <Link
                 key={child.id}
                 href={`/family/${familyId}/children/${child.id}`}
-                className={`block px-4 py-3 ${
-                  index < childList.length - 1 ? "border-b" : ""
-                }`}
+                className={`block px-4 py-3 ${index < childList.length - 1 ? "border-b" : ""
+                  }`}
               >
                 <div className={child.imageUrl ? "flex items-center gap-3" : ""}>
                   {child.imageUrl && (
@@ -203,9 +200,8 @@ export default async function FamilyPage({ params }: Props) {
             {recentAttendances.slice(0, 3).map(({ attendance, child }, index, rows) => (
               <div
                 key={attendance.id}
-                className={`flex items-center justify-between px-4 py-3 text-sm ${
-                  index < rows.length - 1 ? "border-b" : ""
-                }`}
+                className={`flex items-center justify-between px-4 py-3 text-sm ${index < rows.length - 1 ? "border-b" : ""
+                  }`}
               >
                 <div className={child.imageUrl ? "flex items-center gap-3" : ""}>
                   {child.imageUrl && (
@@ -255,9 +251,8 @@ export default async function FamilyPage({ params }: Props) {
             {recentPayments.slice(0, 3).map((payment, index, rows) => (
               <div
                 key={payment.id}
-                className={`flex items-center justify-between px-4 py-3 text-sm ${
-                  index < rows.length - 1 ? "border-b" : ""
-                }`}
+                className={`flex items-center justify-between px-4 py-3 text-sm ${index < rows.length - 1 ? "border-b" : ""
+                  }`}
               >
                 <p>{formatDate(payment.paidAt)}</p>
                 <span className="font-medium text-green-600">
