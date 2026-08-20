@@ -126,13 +126,6 @@ export default async function DashboardPage({ searchParams }: Props) {
       <Card className="mb-6">
         <CardHeader>
           <CardTitle className="text-base">Record Payment</CardTitle>
-          <CardDescription>
-            <Templated template="Applies to today for %familyName%.">
-              <Templated.Field name="familyName">
-                {family.name}
-              </Templated.Field>
-            </Templated>
-          </CardDescription>
         </CardHeader>
         <CardContent>
           <form action={recordDashboardPayment} className="space-y-3">
@@ -148,21 +141,14 @@ export default async function DashboardPage({ searchParams }: Props) {
               />
               <Button type="submit">Save</Button>
             </div>
-            <Input name="notes" placeholder="Notes (optional)" />
           </form>
         </CardContent>
       </Card>
 
-      <section>
-        <div className="mb-2">
-          <h2 className="text-base font-semibold">Scheduled Attendance to Record</h2>
-          <p className="text-sm text-muted-foreground">
-            Unrecorded scheduled days up to today.
-          </p>
-        </div>
-
-        {pendingOccurrences.length > 0
-          && (
+      {pendingOccurrences.length > 0
+        && (
+          <section className="flex flex-col gap-2">
+            <h2 className="text-xl font-semibold">Attendance</h2>
             <div className="space-y-3">
               {pendingOccurrences.map(occurrence => (
                 <Card key={`${occurrence.scheduleId}:${occurrence.childId}:${occurrence.occurrenceDate}`}>
@@ -180,19 +166,21 @@ export default async function DashboardPage({ searchParams }: Props) {
                             height={36}
                           />
                         )}
-                        <p className="font-medium">{occurrence.childName}</p>
+                        <p className="font-medium">
+                          <a href={`/family/${occurrence.familyId}/children/${occurrence.childId}`}>{occurrence.childName}</a>
+                        </p>
                       </div>
                       <p className="text-sm text-muted-foreground">
-                        {occurrence.scheduleName}
-                        {" "}
-                        •
-                        {" "}
-                        {formatDate(occurrence.occurrenceDate)}
-                        {occurrence.timeOfDay ? ` • ${occurrence.timeOfDay}` : ""}
-                        {" "}
-                        •
-                        {" "}
-                        {formatCents(occurrence.defaultCostCents)}
+                        <Templated
+                          template={occurrence.timeOfDay !== null
+                            ? "%SCHEDULE_NAME% • %OCCURRENCE_DATE% • %TIME_OF_DAY% • %DEFAULT_COST%"
+                            : "%SCHEDULE_NAME% • %OCCURRENCE_DATE% • %DEFAULT_COST%"}
+                        >
+                          <Templated.Field name="SCHEDULE_NAME">{occurrence.scheduleName}</Templated.Field>
+                          <Templated.Field name="OCCURRENCE_DATE">{formatDate(occurrence.occurrenceDate)}</Templated.Field>
+                          <Templated.Field name="TIME_OF_DAY">{occurrence.timeOfDay}</Templated.Field>
+                          <Templated.Field name="DEFAULT_COST">{formatCents(occurrence.defaultCostCents)}</Templated.Field>
+                        </Templated>
                       </p>
                     </div>
                     <div className="flex flex-wrap gap-2">
@@ -241,8 +229,8 @@ export default async function DashboardPage({ searchParams }: Props) {
                 </Card>
               ))}
             </div>
-          )}
-      </section>
+          </section>
+        )}
     </>
   );
 }
