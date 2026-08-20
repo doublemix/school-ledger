@@ -59,7 +59,7 @@ export async function getImagesByIds(imageIds: Array<string | null | undefined>)
 
 export async function saveImageById(
   existingImageId: string | null | undefined,
-  image: ImageRecord
+  image: ImageRecord,
 ) {
   if (!image.imageUrl || !image.imageSource) {
     if (existingImageId) {

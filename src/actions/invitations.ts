@@ -36,8 +36,8 @@ export async function createInvitation(formData: FormData) {
       and(
         eq(familyMembers.familyId, familyId),
         eq(familyMembers.userId, user.id),
-        eq(familyMembers.role, "owner")
-      )
+        eq(familyMembers.role, "owner"),
+      ),
     )
     .limit(1);
 
@@ -78,8 +78,8 @@ export async function acceptInvitation(token: string) {
     .where(
       and(
         eq(familyMembers.familyId, invitation.familyId),
-        eq(familyMembers.userId, user.id)
-      )
+        eq(familyMembers.userId, user.id),
+      ),
     )
     .limit(1);
 

@@ -36,9 +36,9 @@ export function FamilySwitcher({
         id="family-switcher"
         className="w-full rounded-md border bg-background px-3 py-2 text-sm"
         defaultValue={currentFamilyId}
-        onChange={(event) => router.push(`${hrefBase}${event.target.value}`)}
+        onChange={event => router.push(`${hrefBase}${event.target.value}`)}
       >
-        {families.map((family) => (
+        {families.map(family => (
           <option key={family.id} value={family.id}>
             {family.name}
           </option>

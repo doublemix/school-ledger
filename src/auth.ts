@@ -52,7 +52,7 @@ export const {
 
         const valid = await bcrypt.compare(
           parsed.data.password,
-          user.passwordHash
+          user.passwordHash,
         );
         if (!valid) return null;
 

@@ -61,53 +61,55 @@ export default async function AccountPage() {
           </div>
         </CardHeader>
         <CardContent className="space-y-3">
-          {families.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No families yet.</p>
-          ) : (
-            families.map(({ family, role }) => {
-              const isDefault = defaultFamilyId === family.id;
-              const canDelete = role === "owner";
+          {families.length === 0
+            ? (
+                <p className="text-sm text-muted-foreground">No families yet.</p>
+              )
+            : (
+                families.map(({ family, role }) => {
+                  const isDefault = defaultFamilyId === family.id;
+                  const canDelete = role === "owner";
 
-              return (
-                <div
-                  key={family.id}
-                  className="rounded-md border p-3 text-sm"
-                >
-                  <div className="mb-2 flex items-center justify-between gap-2">
-                    <Link
-                      href={`/family/${family.id}`}
-                      className="font-medium underline-offset-2 hover:underline"
+                  return (
+                    <div
+                      key={family.id}
+                      className="rounded-md border p-3 text-sm"
                     >
-                      {family.name}
-                    </Link>
-                    <div className="flex items-center gap-1">
-                      {isDefault && <Badge>Default</Badge>}
-                      <Badge variant="secondary">{role}</Badge>
+                      <div className="mb-2 flex items-center justify-between gap-2">
+                        <Link
+                          href={`/family/${family.id}`}
+                          className="font-medium underline-offset-2 hover:underline"
+                        >
+                          {family.name}
+                        </Link>
+                        <div className="flex items-center gap-1">
+                          {isDefault && <Badge>Default</Badge>}
+                          <Badge variant="secondary">{role}</Badge>
+                        </div>
+                      </div>
+                      <div className="flex flex-wrap gap-2">
+                        {!isDefault && (
+                          <form action={setDefaultFamily}>
+                            <input type="hidden" name="familyId" value={family.id} />
+                            <input type="hidden" name="redirectTo" value="/account" />
+                            <Button type="submit" size="sm" variant="outline">
+                              Set as Default
+                            </Button>
+                          </form>
+                        )}
+                        {canDelete && (
+                          <form action={deleteFamily}>
+                            <input type="hidden" name="familyId" value={family.id} />
+                            <Button type="submit" size="sm" variant="destructive">
+                              Delete Family
+                            </Button>
+                          </form>
+                        )}
+                      </div>
                     </div>
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    {!isDefault && (
-                      <form action={setDefaultFamily}>
-                        <input type="hidden" name="familyId" value={family.id} />
-                        <input type="hidden" name="redirectTo" value="/account" />
-                        <Button type="submit" size="sm" variant="outline">
-                          Set as Default
-                        </Button>
-                      </form>
-                    )}
-                    {canDelete && (
-                      <form action={deleteFamily}>
-                        <input type="hidden" name="familyId" value={family.id} />
-                        <Button type="submit" size="sm" variant="destructive">
-                          Delete Family
-                        </Button>
-                      </form>
-                    )}
-                  </div>
-                </div>
-              );
-            })
-          )}
+                  );
+                })
+              )}
         </CardContent>
       </Card>
     </>

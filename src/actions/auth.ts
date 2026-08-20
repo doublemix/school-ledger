@@ -97,8 +97,8 @@ export async function getUserDefaultFamilyId(userId: string) {
     .where(
       and(
         eq(familyMembers.userId, userId),
-        eq(familyMembers.familyId, preference.defaultFamilyId)
-      )
+        eq(familyMembers.familyId, preference.defaultFamilyId),
+      ),
     )
     .limit(1);
 
@@ -110,7 +110,7 @@ export async function setDefaultFamilyForUser(userId: string, familyId: string) 
     .select({ familyId: familyMembers.familyId })
     .from(familyMembers)
     .where(
-      and(eq(familyMembers.userId, userId), eq(familyMembers.familyId, familyId))
+      and(eq(familyMembers.userId, userId), eq(familyMembers.familyId, familyId)),
     )
     .limit(1);
 
@@ -212,7 +212,7 @@ export async function deleteFamily(formData: FormData) {
     .select({ role: familyMembers.role })
     .from(familyMembers)
     .where(
-      and(eq(familyMembers.userId, user.id), eq(familyMembers.familyId, familyId))
+      and(eq(familyMembers.userId, user.id), eq(familyMembers.familyId, familyId)),
     )
     .limit(1);
 

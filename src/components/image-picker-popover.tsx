@@ -28,7 +28,7 @@ export function ImagePickerPopover({
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [committedImageUrl, setCommittedImageUrl] = useState<string | null>(
-    currentImageUrl
+    currentImageUrl,
   );
   const [objectUrl, setObjectUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -39,11 +39,11 @@ export function ImagePickerPopover({
     () =>
       fallbackLabel
         .split(" ")
-        .map((v) => v[0])
+        .map(v => v[0])
         .join("")
         .toUpperCase()
         .slice(0, 2) || "?",
-    [fallbackLabel]
+    [fallbackLabel],
   );
 
   useEffect(() => {
@@ -157,17 +157,19 @@ export function ImagePickerPopover({
         className="group relative h-24 w-24 overflow-hidden rounded-full border bg-muted"
         aria-label={`Edit ${entityLabel}`}
       >
-        {committedImageUrl ? (
-          <Image
-            src={committedImageUrl}
-            alt={entityLabel}
-            className="h-full w-full object-cover"
-          />
-        ) : (
-          <span className="inline-flex h-full w-full items-center justify-center text-lg font-medium text-muted-foreground">
-            {initials}
-          </span>
-        )}
+        {committedImageUrl
+          ? (
+              <Image
+                src={committedImageUrl}
+                alt={entityLabel}
+                className="h-full w-full object-cover"
+              />
+            )
+          : (
+              <span className="inline-flex h-full w-full items-center justify-center text-lg font-medium text-muted-foreground">
+                {initials}
+              </span>
+            )}
         <span className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition-opacity group-hover:opacity-100">
           <Camera className="h-6 w-6 text-white" />
         </span>
@@ -184,7 +186,10 @@ export function ImagePickerPopover({
           <div className="w-full rounded-t-2xl bg-background p-6 shadow-xl sm:w-96 sm:rounded-2xl">
             {/* Header */}
             <div className="mb-5 flex items-center justify-between">
-              <h2 className="text-base font-semibold">Update {entityLabel}</h2>
+              <h2 className="text-base font-semibold">
+                Update
+                {entityLabel}
+              </h2>
               <button
                 type="button"
                 onClick={closeModal}
@@ -198,17 +203,19 @@ export function ImagePickerPopover({
               {/* Large circular preview */}
               <div className="flex justify-center">
                 <div className="h-32 w-32 overflow-hidden rounded-full border-2 bg-muted">
-                  {displayPreview ? (
-                    <Image
-                      src={displayPreview}
-                      alt="Preview"
-                      className="h-full w-full object-cover"
-                    />
-                  ) : (
-                    <span className="inline-flex h-full w-full items-center justify-center text-2xl font-medium text-muted-foreground">
-                      {initials}
-                    </span>
-                  )}
+                  {displayPreview
+                    ? (
+                        <Image
+                          src={displayPreview}
+                          alt="Preview"
+                          className="h-full w-full object-cover"
+                        />
+                      )
+                    : (
+                        <span className="inline-flex h-full w-full items-center justify-center text-2xl font-medium text-muted-foreground">
+                          {initials}
+                        </span>
+                      )}
                 </div>
               </div>
 
@@ -260,7 +267,7 @@ export function ImagePickerPopover({
                     type="file"
                     accept="image/*"
                     className="sr-only"
-                    onChange={(e) => handleFileChange(e.target.files?.[0] ?? null)}
+                    onChange={e => handleFileChange(e.target.files?.[0] ?? null)}
                   />
                   <Button
                     type="button"
@@ -279,7 +286,7 @@ export function ImagePickerPopover({
                   <input
                     type="url"
                     value={imageUrlInput}
-                    onChange={(e) => handleUrlChange(e.target.value)}
+                    onChange={e => handleUrlChange(e.target.value)}
                     placeholder="https://example.com/photo.jpg"
                     className="w-full rounded-md border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
                   />
@@ -315,8 +322,8 @@ export function ImagePickerPopover({
               </div>
             </form>
           </div>
-        </div>
-        , document.body)}
+        </div>,
+        document.body)}
     </>
   );
 }

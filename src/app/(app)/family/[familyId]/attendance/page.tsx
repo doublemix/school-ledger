@@ -28,85 +28,88 @@ export default async function AttendancePage({ params }: Props) {
         title="Attendance"
         backHref={`/family/${familyId}`}
         backLabel="Family"
-        action={
+        action={(
           <Button asChild size="sm">
             <Link href={`/family/${familyId}/attendance/new`}>
               <Plus className="mr-1 h-4 w-4" />
               Log Attendance
             </Link>
           </Button>
-        }
+        )}
       />
 
-      {attendanceList.length === 0 ? (
-        <Card className="text-center">
-          <CardHeader>
-            <CalendarX className="mx-auto h-10 w-10 text-muted-foreground" />
-            <CardTitle className="text-lg">No attendance records yet</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <Button asChild>
-              <Link href={`/family/${familyId}/attendance/new`}>
-                <Plus className="mr-1 h-4 w-4" />
-                Log first attendance
-              </Link>
-            </Button>
-          </CardContent>
-        </Card>
-      ) : (
-        <div className="space-y-3">
-          {attendanceList.map(({ attendance, child }) => (
-            <Card key={attendance.id}>
-              <CardHeader className="pb-1">
-                <div className="flex items-start justify-between">
-                  <div className={child.imageUrl ? "flex items-center gap-3" : ""}>
-                    {child.imageUrl && (
-                      <Image
-                        src={child.imageUrl}
-                        alt={getFullName(child)}
-                        className="h-9 w-9 rounded-full object-cover"
-                      />
-                    )}
-                    <div>
-                      <CardTitle className="text-sm font-medium">
-                        {getFullName(child)}
-                      </CardTitle>
-                      <p className="text-xs text-muted-foreground">
-                        {formatDate(attendance.attendanceDate)}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-destructive font-semibold">
-                      -{formatCents(attendance.costCents)}
-                    </span>
-                    <form
-                      action={deleteAttendance.bind(
-                        null,
-                        attendance.id,
-                        familyId
-                      )}
-                    >
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-7 w-7 text-muted-foreground hover:text-destructive"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </Button>
-                    </form>
-                  </div>
-                </div>
+      {attendanceList.length === 0
+        ? (
+            <Card className="text-center">
+              <CardHeader>
+                <CalendarX className="mx-auto h-10 w-10 text-muted-foreground" />
+                <CardTitle className="text-lg">No attendance records yet</CardTitle>
               </CardHeader>
-              {attendance.notes && (
-                <CardContent className="pt-0 text-xs text-muted-foreground">
-                  {attendance.notes}
-                </CardContent>
-              )}
+              <CardContent>
+                <Button asChild>
+                  <Link href={`/family/${familyId}/attendance/new`}>
+                    <Plus className="mr-1 h-4 w-4" />
+                    Log first attendance
+                  </Link>
+                </Button>
+              </CardContent>
             </Card>
-          ))}
-        </div>
-      )}
+          )
+        : (
+            <div className="space-y-3">
+              {attendanceList.map(({ attendance, child }) => (
+                <Card key={attendance.id}>
+                  <CardHeader className="pb-1">
+                    <div className="flex items-start justify-between">
+                      <div className={child.imageUrl ? "flex items-center gap-3" : ""}>
+                        {child.imageUrl && (
+                          <Image
+                            src={child.imageUrl}
+                            alt={getFullName(child)}
+                            className="h-9 w-9 rounded-full object-cover"
+                          />
+                        )}
+                        <div>
+                          <CardTitle className="text-sm font-medium">
+                            {getFullName(child)}
+                          </CardTitle>
+                          <p className="text-xs text-muted-foreground">
+                            {formatDate(attendance.attendanceDate)}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <span className="text-destructive font-semibold">
+                          -
+                          {formatCents(attendance.costCents)}
+                        </span>
+                        <form
+                          action={deleteAttendance.bind(
+                            null,
+                            attendance.id,
+                            familyId,
+                          )}
+                        >
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-7 w-7 text-muted-foreground hover:text-destructive"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </Button>
+                        </form>
+                      </div>
+                    </div>
+                  </CardHeader>
+                  {attendance.notes && (
+                    <CardContent className="pt-0 text-xs text-muted-foreground">
+                      {attendance.notes}
+                    </CardContent>
+                  )}
+                </Card>
+              ))}
+            </div>
+          )}
     </>
   );
 }

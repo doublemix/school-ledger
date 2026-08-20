@@ -40,9 +40,9 @@ function normalizeImageUrl(input: string) {
 
 async function deleteExistingBlobIfNeeded(existingImage: ExistingImage) {
   if (
-    existingImage.imageSource === "blob" &&
-    existingImage.imageBlobPath &&
-    existingImage.imageBlobPath.length > 0
+    existingImage.imageSource === "blob"
+    && existingImage.imageBlobPath
+    && existingImage.imageBlobPath.length > 0
   ) {
     await del(existingImage.imageBlobPath);
   }

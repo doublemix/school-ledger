@@ -38,8 +38,8 @@ export function addDays(date: Date, days: number) {
 }
 
 export function formatWeekdaySummary(days: number[]) {
-  const labels = WEEKDAY_OPTIONS.filter((option) => days.includes(option.value)).map(
-    (option) => option.shortLabel
+  const labels = WEEKDAY_OPTIONS.filter(option => days.includes(option.value)).map(
+    option => option.shortLabel,
   );
   return labels.join(", ");
 }
@@ -62,12 +62,12 @@ export function describeSchedule(schedule: {
 
 export function generateScheduleDates(
   schedule: ScheduleDateSource,
-  untilDate: string
+  untilDate: string,
 ) {
   const included = new Set<string>();
   const start = parseIsoDate(schedule.startDate);
   const endBoundary = parseIsoDate(
-    schedule.endDate && schedule.endDate < untilDate ? schedule.endDate : untilDate
+    schedule.endDate && schedule.endDate < untilDate ? schedule.endDate : untilDate,
   );
 
   for (

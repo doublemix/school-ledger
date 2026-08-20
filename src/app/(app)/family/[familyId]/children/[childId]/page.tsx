@@ -32,14 +32,14 @@ export default async function ChildPage({ params }: Props) {
     notFound();
   }
 
-  const attachedSchedules = familySchedules.filter((schedule) =>
-    attachedScheduleIds.includes(schedule.id)
+  const attachedSchedules = familySchedules.filter(schedule =>
+    attachedScheduleIds.includes(schedule.id),
   );
   const today = todayISO();
   const attachableSchedules = familySchedules.filter(
-    (schedule) =>
-      !attachedScheduleIds.includes(schedule.id) &&
-      (!schedule.endDate || schedule.endDate >= today)
+    schedule =>
+      !attachedScheduleIds.includes(schedule.id)
+      && (!schedule.endDate || schedule.endDate >= today),
   );
 
   return (
@@ -113,34 +113,37 @@ export default async function ChildPage({ params }: Props) {
           </div>
         </CardHeader>
         <CardContent className="space-y-4">
-          {attachedSchedules.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
-              No schedules attached yet.
-            </p>
-          ) : (
-            <div className="overflow-hidden rounded-lg border">
-              {attachedSchedules.map((schedule, index) => (
-                <div
-                  key={schedule.id}
-                  className={`px-4 py-3 text-sm ${index < attachedSchedules.length - 1 ? "border-b" : ""
-                    }`}
-                >
-                  <Link
-                    href={`/family/${familyId}/schedules/${schedule.id}`}
-                    className="font-medium underline-offset-2 hover:underline"
-                  >
-                    {schedule.name}
-                  </Link>
-                  <p className="text-xs text-muted-foreground">
-                    {describeSchedule(schedule)}
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    Default cost: {formatCents(schedule.defaultCostCents)}
-                  </p>
+          {attachedSchedules.length === 0
+            ? (
+                <p className="text-sm text-muted-foreground">
+                  No schedules attached yet.
+                </p>
+              )
+            : (
+                <div className="overflow-hidden rounded-lg border">
+                  {attachedSchedules.map((schedule, index) => (
+                    <div
+                      key={schedule.id}
+                      className={`px-4 py-3 text-sm ${index < attachedSchedules.length - 1 ? "border-b" : ""}`}
+                    >
+                      <Link
+                        href={`/family/${familyId}/schedules/${schedule.id}`}
+                        className="font-medium underline-offset-2 hover:underline"
+                      >
+                        {schedule.name}
+                      </Link>
+                      <p className="text-xs text-muted-foreground">
+                        {describeSchedule(schedule)}
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        Default cost:
+                        {" "}
+                        {formatCents(schedule.defaultCostCents)}
+                      </p>
+                    </div>
+                  ))}
                 </div>
-              ))}
-            </div>
-          )}
+              )}
 
           {attachableSchedules.length > 0 && (
             <form action={attachScheduleToChild} className="space-y-2">
@@ -155,9 +158,12 @@ export default async function ChildPage({ params }: Props) {
                   required
                 >
                   <option value="">Select a schedule</option>
-                  {attachableSchedules.map((schedule) => (
+                  {attachableSchedules.map(schedule => (
                     <option key={schedule.id} value={schedule.id}>
-                      {schedule.name} — {describeSchedule(schedule)}
+                      {schedule.name}
+                      {" "}
+                      —
+                      {describeSchedule(schedule)}
                     </option>
                   ))}
                 </select>

@@ -172,7 +172,6 @@ export const images = pgTable("images", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
-
 export const attendances = pgTable("attendances", {
   id: uuid("id").primaryKey().defaultRandom(),
   childId: uuid("child_id")
@@ -229,12 +228,12 @@ export const scheduleWeekdays = pgTable(
     dayOfWeek: integer("day_of_week").notNull(),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
-  (table) => ({
+  table => ({
     scheduleDayUnique: uniqueIndex("schedule_weekdays_schedule_day_idx").on(
       table.scheduleId,
-      table.dayOfWeek
+      table.dayOfWeek,
     ),
-  })
+  }),
 );
 
 export const scheduleChildren = pgTable(
@@ -249,12 +248,12 @@ export const scheduleChildren = pgTable(
       .references(() => children.id, { onDelete: "cascade" }),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
-  (table) => ({
+  table => ({
     scheduleChildUnique: uniqueIndex("schedule_children_schedule_child_idx").on(
       table.scheduleId,
-      table.childId
+      table.childId,
     ),
-  })
+  }),
 );
 
 export const scheduleExceptions = pgTable("schedule_exceptions", {
@@ -288,11 +287,11 @@ export const scheduleAttendanceRecords = pgTable(
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at").defaultNow().notNull(),
   },
-  (table) => ({
+  table => ({
     scheduleAttendanceUnique: uniqueIndex(
-      "schedule_attendance_records_schedule_child_date_idx"
+      "schedule_attendance_records_schedule_child_date_idx",
     ).on(table.scheduleId, table.childId, table.occurrenceDate),
-  })
+  }),
 );
 
 // ---------------------------------------------------------------------------
@@ -347,7 +346,7 @@ export const ledgerAccountsRelations = relations(
       fields: [ledgerAccounts.id],
       references: [families.ledgerAccountId],
     }),
-  })
+  }),
 );
 
 export const transactionsRelations = relations(transactions, ({ one }) => ({
@@ -433,7 +432,7 @@ export const scheduleWeekdaysRelations = relations(
       fields: [scheduleWeekdays.scheduleId],
       references: [schedules.id],
     }),
-  })
+  }),
 );
 
 export const scheduleChildrenRelations = relations(
@@ -447,7 +446,7 @@ export const scheduleChildrenRelations = relations(
       fields: [scheduleChildren.childId],
       references: [children.id],
     }),
-  })
+  }),
 );
 
 export const scheduleExceptionsRelations = relations(
@@ -457,7 +456,7 @@ export const scheduleExceptionsRelations = relations(
       fields: [scheduleExceptions.scheduleId],
       references: [schedules.id],
     }),
-  })
+  }),
 );
 
 export const scheduleAttendanceRecordsRelations = relations(
@@ -475,7 +474,7 @@ export const scheduleAttendanceRecordsRelations = relations(
       fields: [scheduleAttendanceRecords.attendanceId],
       references: [attendances.id],
     }),
-  })
+  }),
 );
 
 export const invitationsRelations = relations(invitations, ({ one }) => ({

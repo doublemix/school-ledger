@@ -30,7 +30,7 @@ async function assertFamilyAccess(familyId: string) {
     .select({ familyId: familyMembers.familyId })
     .from(familyMembers)
     .where(
-      and(eq(familyMembers.familyId, familyId), eq(familyMembers.userId, user.id))
+      and(eq(familyMembers.familyId, familyId), eq(familyMembers.userId, user.id)),
     )
     .limit(1);
 
@@ -107,7 +107,7 @@ export async function getFamilySchedules(familyId: string) {
     return [];
   }
 
-  const scheduleIds = familySchedules.map((schedule) => schedule.id);
+  const scheduleIds = familySchedules.map(schedule => schedule.id);
   const [weekdayRows, scheduleChildRows] = await Promise.all([
     db
       .select()
@@ -126,13 +126,13 @@ export async function getFamilySchedules(familyId: string) {
       .where(inArray(scheduleChildren.scheduleId, scheduleIds)),
   ]);
 
-  return familySchedules.map((schedule) => ({
+  return familySchedules.map(schedule => ({
     ...schedule,
     weekdays: weekdayRows
-      .filter((weekday) => weekday.scheduleId === schedule.id)
-      .map((weekday) => weekday.dayOfWeek)
+      .filter(weekday => weekday.scheduleId === schedule.id)
+      .map(weekday => weekday.dayOfWeek)
       .sort((a, b) => a - b),
-    children: scheduleChildRows.filter((child) => child.scheduleId === schedule.id),
+    children: scheduleChildRows.filter(child => child.scheduleId === schedule.id),
   }));
 }
 
@@ -145,7 +145,7 @@ export async function getChildSchedules(familyId: string, childId: string) {
     .innerJoin(children, eq(scheduleChildren.childId, children.id))
     .where(and(eq(scheduleChildren.childId, childId), eq(children.familyId, familyId)));
 
-  return childScheduleRows.map((row) => row.scheduleId);
+  return childScheduleRows.map(row => row.scheduleId);
 }
 
 export async function getFamilySchedule(familyId: string, scheduleId: string) {
@@ -184,7 +184,7 @@ export async function getFamilySchedule(familyId: string, scheduleId: string) {
 
   return {
     ...schedule,
-    weekdays: weekdayRows.map((row) => row.dayOfWeek).sort((a, b) => a - b),
+    weekdays: weekdayRows.map(row => row.dayOfWeek).sort((a, b) => a - b),
     children: childRows,
     exceptions: exceptionRows,
   };
@@ -225,7 +225,7 @@ export async function createSchedule(formData: FormData) {
     .select({ id: children.id })
     .from(children)
     .where(eq(children.familyId, familyId));
-  const allowedChildIds = new Set(familyChildren.map((child) => child.id));
+  const allowedChildIds = new Set(familyChildren.map(child => child.id));
 
   for (const childId of childIds) {
     if (!allowedChildIds.has(childId)) {
@@ -246,17 +246,17 @@ export async function createSchedule(formData: FormData) {
     .returning();
 
   await db.insert(scheduleWeekdays).values(
-    weekdayValues.map((weekdayValue) => ({
+    weekdayValues.map(weekdayValue => ({
       scheduleId: schedule.id,
       dayOfWeek: Number(weekdayValue),
-    }))
+    })),
   );
 
   await db.insert(scheduleChildren).values(
-    childIds.map((childId) => ({
+    childIds.map(childId => ({
       scheduleId: schedule.id,
       childId,
-    }))
+    })),
   );
 
   revalidatePath(`/family/${familyId}`);
@@ -308,8 +308,8 @@ export async function attachScheduleToChild(formData: FormData) {
     .where(
       and(
         eq(scheduleChildren.childId, childId),
-        eq(scheduleChildren.scheduleId, scheduleId)
-      )
+        eq(scheduleChildren.scheduleId, scheduleId),
+      ),
     )
     .limit(1);
 
@@ -329,7 +329,7 @@ export async function getPendingScheduleOccurrences(familyId: string) {
     return [];
   }
 
-  const scheduleIds = familySchedules.map((schedule) => schedule.id);
+  const scheduleIds = familySchedules.map(schedule => schedule.id);
   const [exceptionRows, recordRows] = await Promise.all([
     db
       .select()
@@ -345,8 +345,8 @@ export async function getPendingScheduleOccurrences(familyId: string) {
   const today = todayISO();
   const recordsByKey = new Set(
     recordRows.map(
-      (record) => `${record.scheduleId}:${record.childId}:${record.occurrenceDate}`
-    )
+      record => `${record.scheduleId}:${record.childId}:${record.occurrenceDate}`,
+    ),
   );
 
   const pending: Array<{
@@ -362,9 +362,9 @@ export async function getPendingScheduleOccurrences(familyId: string) {
   }> = [];
   const allImageIds = [
     ...new Set(
-      familySchedules.flatMap((schedule) =>
-        schedule.children.map((assignedChild) => assignedChild.childImageId)
-      )
+      familySchedules.flatMap(schedule =>
+        schedule.children.map(assignedChild => assignedChild.childImageId),
+      ),
     ),
   ];
   const childImageMap = await getImagesByIds(allImageIds);
@@ -376,14 +376,14 @@ export async function getPendingScheduleOccurrences(familyId: string) {
         endDate: schedule.endDate,
         weekdays: schedule.weekdays,
         exceptions: exceptionRows
-          .filter((exception) => exception.scheduleId === schedule.id)
-          .map((exception) => ({
+          .filter(exception => exception.scheduleId === schedule.id)
+          .map(exception => ({
             type: exception.type,
             effectiveDate: exception.effectiveDate,
             originalDate: exception.originalDate,
           })),
       },
-      today
+      today,
     );
 
     for (const assignedChild of schedule.children) {
@@ -459,8 +459,8 @@ export async function recordScheduledOccurrence(formData: FormData) {
       and(
         eq(scheduleChildren.scheduleId, scheduleId),
         eq(scheduleChildren.childId, childId),
-        eq(children.familyId, familyId)
-      )
+        eq(children.familyId, familyId),
+      ),
     )
     .limit(1);
 
@@ -475,8 +475,8 @@ export async function recordScheduledOccurrence(formData: FormData) {
       and(
         eq(scheduleAttendanceRecords.scheduleId, scheduleId),
         eq(scheduleAttendanceRecords.childId, childId),
-        eq(scheduleAttendanceRecords.occurrenceDate, occurrenceDate)
-      )
+        eq(scheduleAttendanceRecords.occurrenceDate, occurrenceDate),
+      ),
     )
     .limit(1);
 
@@ -573,8 +573,8 @@ export async function removeScheduledOccurrence(formData: FormData) {
       and(
         eq(scheduleExceptions.scheduleId, scheduleId),
         eq(scheduleExceptions.type, "remove"),
-        eq(scheduleExceptions.effectiveDate, occurrenceDate)
-      )
+        eq(scheduleExceptions.effectiveDate, occurrenceDate),
+      ),
     )
     .limit(1);
 
@@ -605,8 +605,8 @@ export async function addScheduleException(formData: FormData) {
     throw new Error(parsed.error.issues[0].message);
   }
 
-  const { familyId, scheduleId, type, effectiveDate, originalDate, notes } =
-    parsed.data;
+  const { familyId, scheduleId, type, effectiveDate, originalDate, notes }
+    = parsed.data;
 
   await assertFamilyAccess(familyId);
 

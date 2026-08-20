@@ -23,7 +23,7 @@ export default function InvitePage({ params }: Props) {
 
   // Resolve params on mount
   if (!familyId) {
-    params.then((p) => setFamilyId(p.familyId));
+    params.then(p => setFamilyId(p.familyId));
     return null;
   }
 
@@ -55,54 +55,58 @@ export default function InvitePage({ params }: Props) {
 
       <Card>
         <CardContent className="pt-6">
-          {inviteLink ? (
-            <div className="space-y-4">
-              <p className="text-sm text-muted-foreground">
-                Share this link with your partner. It expires in 7 days.
-              </p>
-              <div className="flex gap-2">
-                <Input value={inviteLink} readOnly className="text-xs" />
-                <Button variant="outline" size="icon" onClick={copyLink}>
-                  {copied ? (
-                    <Check className="h-4 w-4 text-green-600" />
-                  ) : (
-                    <Copy className="h-4 w-4" />
+          {inviteLink
+            ? (
+                <div className="space-y-4">
+                  <p className="text-sm text-muted-foreground">
+                    Share this link with your partner. It expires in 7 days.
+                  </p>
+                  <div className="flex gap-2">
+                    <Input value={inviteLink} readOnly className="text-xs" />
+                    <Button variant="outline" size="icon" onClick={copyLink}>
+                      {copied
+                        ? (
+                            <Check className="h-4 w-4 text-green-600" />
+                          )
+                        : (
+                            <Copy className="h-4 w-4" />
+                          )}
+                    </Button>
+                  </div>
+                  <Button
+                    variant="ghost"
+                    className="w-full"
+                    onClick={() => setInviteLink(null)}
+                  >
+                    Send another invitation
+                  </Button>
+                </div>
+              )
+            : (
+                <form action={handleSubmit} className="space-y-4">
+                  <input type="hidden" name="familyId" value={familyId} />
+                  {error && (
+                    <p className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
+                      {error}
+                    </p>
                   )}
-                </Button>
-              </div>
-              <Button
-                variant="ghost"
-                className="w-full"
-                onClick={() => setInviteLink(null)}
-              >
-                Send another invitation
-              </Button>
-            </div>
-          ) : (
-            <form action={handleSubmit} className="space-y-4">
-              <input type="hidden" name="familyId" value={familyId} />
-              {error && (
-                <p className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
-                  {error}
-                </p>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="email">Partner&apos;s email</Label>
+                    <Input
+                      id="email"
+                      name="email"
+                      type="email"
+                      placeholder="partner@example.com"
+                      required
+                    />
+                    <p className="text-xs text-muted-foreground">
+                      They will need an account (or can create one) to accept the
+                      invitation.
+                    </p>
+                  </div>
+                  <SubmitButton label="Generate Invite Link" className="w-full" />
+                </form>
               )}
-              <div className="space-y-1.5">
-                <Label htmlFor="email">Partner&apos;s email</Label>
-                <Input
-                  id="email"
-                  name="email"
-                  type="email"
-                  placeholder="partner@example.com"
-                  required
-                />
-                <p className="text-xs text-muted-foreground">
-                  They will need an account (or can create one) to accept the
-                  invitation.
-                </p>
-              </div>
-              <SubmitButton label="Generate Invite Link" className="w-full" />
-            </form>
-          )}
         </CardContent>
       </Card>
     </>

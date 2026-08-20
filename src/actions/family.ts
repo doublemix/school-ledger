@@ -32,8 +32,8 @@ async function assertFamilyAccess(familyId: string) {
     .where(
       and(
         eq(familyMembers.familyId, familyId),
-        eq(familyMembers.userId, user.id)
-      )
+        eq(familyMembers.userId, user.id),
+      ),
     )
     .limit(1);
   if (!member) throw new Error("Access denied");
@@ -71,9 +71,9 @@ export async function getFamilyChildren(familyId: string) {
     .from(children)
     .where(eq(children.familyId, familyId));
 
-  const imageMap = await getImagesByIds(rows.map((row) => row.imageId));
+  const imageMap = await getImagesByIds(rows.map(row => row.imageId));
 
-  return rows.map((row) => ({
+  return rows.map(row => ({
     ...row,
     imageUrl: row.imageId ? imageMap.get(row.imageId)?.imageUrl ?? null : null,
   }));
@@ -100,7 +100,7 @@ const updateChildSchema = z.object({
 
 export async function addChild(
   _prevState: { error: string } | undefined,
-  formData: FormData
+  formData: FormData,
 ) {
   const parsed = addChildSchema.safeParse({
     familyId: formData.get("familyId"),
@@ -296,7 +296,7 @@ const addAttendanceSchema = z.object({
 
 export async function addAttendance(
   _prevState: { error: string } | undefined,
-  formData: FormData
+  formData: FormData,
 ) {
   const parsed = addAttendanceSchema.safeParse({
     familyId: formData.get("familyId"),
@@ -310,8 +310,8 @@ export async function addAttendance(
     return { error: parsed.error.issues[0].message };
   }
 
-  const { familyId, childId, attendanceDate, costDollars, notes } =
-    parsed.data;
+  const { familyId, childId, attendanceDate, costDollars, notes }
+    = parsed.data;
 
   await assertFamilyAccess(familyId);
 
@@ -369,10 +369,10 @@ export async function getFamilyAttendances(familyId: string) {
     .where(eq(attendances.familyId, familyId))
     .orderBy(desc(attendances.attendanceDate));
 
-  const imageIds = [...new Set(rows.map((row) => row.child.imageId))];
+  const imageIds = [...new Set(rows.map(row => row.child.imageId))];
   const imageMap = await getImagesByIds(imageIds);
 
-  return rows.map((row) => ({
+  return rows.map(row => ({
     ...row,
     child: {
       ...row.child,
@@ -385,7 +385,7 @@ export async function getFamilyAttendances(familyId: string) {
 
 export async function deleteAttendance(
   attendanceId: string,
-  familyId: string
+  familyId: string,
 ) {
   await assertFamilyAccess(familyId);
 
@@ -418,7 +418,7 @@ const addPaymentSchema = z.object({
 
 export async function addPayment(
   _prevState: { error: string } | undefined,
-  formData: FormData
+  formData: FormData,
 ) {
   const parsed = addPaymentSchema.safeParse({
     familyId: formData.get("familyId"),

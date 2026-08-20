@@ -40,11 +40,14 @@ export default async function SchedulePage({ params }: Props) {
         <CardContent className="space-y-2 text-sm">
           <p>{describeSchedule(schedule)}</p>
           <p className="text-muted-foreground">
-            Default cost: {formatCents(schedule.defaultCostCents)}
+            Default cost:
+            {" "}
+            {formatCents(schedule.defaultCostCents)}
           </p>
           <p className="text-muted-foreground">
-            Children:{" "}
-            {schedule.children.map((child) => getFullName(child)).join(", ")}
+            Children:
+            {" "}
+            {schedule.children.map(child => getFullName(child)).join(", ")}
           </p>
         </CardContent>
       </Card>
@@ -117,31 +120,37 @@ export default async function SchedulePage({ params }: Props) {
           <CardTitle className="text-base">Exceptions</CardTitle>
         </CardHeader>
         <CardContent>
-          {schedule.exceptions.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No exceptions yet.</p>
-          ) : (
-            <div className="overflow-hidden rounded-lg border">
-              {schedule.exceptions.map((exception, index) => (
-                <div
-                  key={exception.id}
-                  className={`px-4 py-3 text-sm ${index < schedule.exceptions.length - 1 ? "border-b" : ""
-                    }`}
-                >
-                  <p className="font-medium">
-                    {exception.type} • {exception.effectiveDate}
-                  </p>
-                  {exception.originalDate && (
-                    <p className="text-xs text-muted-foreground">
-                      From {exception.originalDate}
-                    </p>
-                  )}
-                  {exception.notes && (
-                    <p className="text-xs text-muted-foreground">{exception.notes}</p>
-                  )}
+          {schedule.exceptions.length === 0
+            ? (
+                <p className="text-sm text-muted-foreground">No exceptions yet.</p>
+              )
+            : (
+                <div className="overflow-hidden rounded-lg border">
+                  {schedule.exceptions.map((exception, index) => (
+                    <div
+                      key={exception.id}
+                      className={`px-4 py-3 text-sm ${index < schedule.exceptions.length - 1 ? "border-b" : ""}`}
+                    >
+                      <p className="font-medium">
+                        {exception.type}
+                        {" "}
+                        •
+                        {exception.effectiveDate}
+                      </p>
+                      {exception.originalDate && (
+                        <p className="text-xs text-muted-foreground">
+                          From
+                          {" "}
+                          {exception.originalDate}
+                        </p>
+                      )}
+                      {exception.notes && (
+                        <p className="text-xs text-muted-foreground">{exception.notes}</p>
+                      )}
+                    </div>
+                  ))}
                 </div>
-              ))}
-            </div>
-          )}
+              )}
         </CardContent>
       </Card>
     </>

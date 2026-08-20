@@ -105,18 +105,18 @@ export default async function FamilyPage({ params }: Props) {
       </div>
 
       <Card
-        className={`mb-6 ${isOwing
+        className={`mb-6 ${
+          isOwing
             ? "border-destructive bg-destructive/5"
             : isCredit
               ? "border-green-500 bg-green-50 dark:bg-green-950/20"
               : ""
-          }`}
+        }`}
       >
         <CardContent className="py-4">
           <p className="text-xs text-muted-foreground">Current Balance</p>
           <p
-            className={`text-3xl font-bold ${isOwing ? "text-destructive" : isCredit ? "text-green-600" : ""
-              }`}
+            className={`text-3xl font-bold ${isOwing ? "text-destructive" : isCredit ? "text-green-600" : ""}`}
           >
             {isOwing ? `-${formatCents(Math.abs(balanceCents))}` : formatCents(balanceCents)}
           </p>
@@ -138,42 +138,45 @@ export default async function FamilyPage({ params }: Props) {
             </Link>
           </Button>
         </div>
-        {childList.length === 0 ? (
-          <p className="rounded-lg border px-4 py-3 text-sm text-muted-foreground">
-            No children added yet.
-          </p>
-        ) : (
-          <div className="overflow-hidden rounded-lg border">
-            {childList.map((child, index) => (
-              <Link
-                key={child.id}
-                href={`/family/${familyId}/children/${child.id}`}
-                className={`block px-4 py-3 ${index < childList.length - 1 ? "border-b" : ""
-                  }`}
-              >
-                <div className={child.imageUrl ? "flex items-center gap-3" : ""}>
-                  {child.imageUrl && (
-                    <Image
-                      src={child.imageUrl}
-                      alt={getFullName(child)}
-                      className="h-10 w-10 rounded-full object-cover"
-                    />
-                  )}
-                  <div>
-                    <p className="text-sm font-medium">
-                      {getFullName(child)}
-                    </p>
-                    {child.dateOfBirth && (
-                      <p className="text-xs text-muted-foreground">
-                        Born {formatDate(child.dateOfBirth)}
-                      </p>
-                    )}
-                  </div>
-                </div>
-              </Link>
-            ))}
-          </div>
-        )}
+        {childList.length === 0
+          ? (
+              <p className="rounded-lg border px-4 py-3 text-sm text-muted-foreground">
+                No children added yet.
+              </p>
+            )
+          : (
+              <div className="overflow-hidden rounded-lg border">
+                {childList.map((child, index) => (
+                  <Link
+                    key={child.id}
+                    href={`/family/${familyId}/children/${child.id}`}
+                    className={`block px-4 py-3 ${index < childList.length - 1 ? "border-b" : ""}`}
+                  >
+                    <div className={child.imageUrl ? "flex items-center gap-3" : ""}>
+                      {child.imageUrl && (
+                        <Image
+                          src={child.imageUrl}
+                          alt={getFullName(child)}
+                          className="h-10 w-10 rounded-full object-cover"
+                        />
+                      )}
+                      <div>
+                        <p className="text-sm font-medium">
+                          {getFullName(child)}
+                        </p>
+                        {child.dateOfBirth && (
+                          <p className="text-xs text-muted-foreground">
+                            Born
+                            {" "}
+                            {formatDate(child.dateOfBirth)}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            )}
       </section>
 
       <section className="mb-6">
@@ -191,40 +194,42 @@ export default async function FamilyPage({ params }: Props) {
             </Link>
           </Button>
         </div>
-        {recentAttendances.length === 0 ? (
-          <p className="rounded-lg border px-4 py-3 text-sm text-muted-foreground">
-            No attendances logged yet.
-          </p>
-        ) : (
-          <div className="overflow-hidden rounded-lg border">
-            {recentAttendances.slice(0, 3).map(({ attendance, child }, index, rows) => (
-              <div
-                key={attendance.id}
-                className={`flex items-center justify-between px-4 py-3 text-sm ${index < rows.length - 1 ? "border-b" : ""
-                  }`}
-              >
-                <div className={child.imageUrl ? "flex items-center gap-3" : ""}>
-                  {child.imageUrl && (
-                    <Image
-                      src={child.imageUrl}
-                      alt={getFullName(child)}
-                      className="h-9 w-9 rounded-full object-cover"
-                    />
-                  )}
-                  <div>
-                    <p className="font-medium">{getFullName(child)}</p>
-                    <p className="text-xs text-muted-foreground">
-                      {formatDate(attendance.attendanceDate)}
-                    </p>
+        {recentAttendances.length === 0
+          ? (
+              <p className="rounded-lg border px-4 py-3 text-sm text-muted-foreground">
+                No attendances logged yet.
+              </p>
+            )
+          : (
+              <div className="overflow-hidden rounded-lg border">
+                {recentAttendances.slice(0, 3).map(({ attendance, child }, index, rows) => (
+                  <div
+                    key={attendance.id}
+                    className={`flex items-center justify-between px-4 py-3 text-sm ${index < rows.length - 1 ? "border-b" : ""}`}
+                  >
+                    <div className={child.imageUrl ? "flex items-center gap-3" : ""}>
+                      {child.imageUrl && (
+                        <Image
+                          src={child.imageUrl}
+                          alt={getFullName(child)}
+                          className="h-9 w-9 rounded-full object-cover"
+                        />
+                      )}
+                      <div>
+                        <p className="font-medium">{getFullName(child)}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {formatDate(attendance.attendanceDate)}
+                        </p>
+                      </div>
+                    </div>
+                    <span className="font-medium text-destructive">
+                      -
+                      {formatCents(attendance.costCents)}
+                    </span>
                   </div>
-                </div>
-                <span className="font-medium text-destructive">
-                  -{formatCents(attendance.costCents)}
-                </span>
+                ))}
               </div>
-            ))}
-          </div>
-        )}
+            )}
       </section>
 
       <section>
@@ -242,26 +247,28 @@ export default async function FamilyPage({ params }: Props) {
             </Link>
           </Button>
         </div>
-        {recentPayments.length === 0 ? (
-          <p className="rounded-lg border px-4 py-3 text-sm text-muted-foreground">
-            No payments recorded yet.
-          </p>
-        ) : (
-          <div className="overflow-hidden rounded-lg border">
-            {recentPayments.slice(0, 3).map((payment, index, rows) => (
-              <div
-                key={payment.id}
-                className={`flex items-center justify-between px-4 py-3 text-sm ${index < rows.length - 1 ? "border-b" : ""
-                  }`}
-              >
-                <p>{formatDate(payment.paidAt)}</p>
-                <span className="font-medium text-green-600">
-                  +{formatCents(payment.amountCents)}
-                </span>
+        {recentPayments.length === 0
+          ? (
+              <p className="rounded-lg border px-4 py-3 text-sm text-muted-foreground">
+                No payments recorded yet.
+              </p>
+            )
+          : (
+              <div className="overflow-hidden rounded-lg border">
+                {recentPayments.slice(0, 3).map((payment, index, rows) => (
+                  <div
+                    key={payment.id}
+                    className={`flex items-center justify-between px-4 py-3 text-sm ${index < rows.length - 1 ? "border-b" : ""}`}
+                  >
+                    <p>{formatDate(payment.paidAt)}</p>
+                    <span className="font-medium text-green-600">
+                      +
+                      {formatCents(payment.amountCents)}
+                    </span>
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
-        )}
+            )}
       </section>
     </>
   );
