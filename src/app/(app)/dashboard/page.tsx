@@ -101,11 +101,6 @@ export default async function DashboardPage({ searchParams }: Props) {
         >
           {family.name}
         </Link>
-        <p className="text-sm text-muted-foreground">
-          {selectedFamilyId === defaultFamilyId
-            ? "Default family dashboard"
-            : "Viewing another family"}
-        </p>
       </div>
 
       <Card
@@ -132,6 +127,7 @@ export default async function DashboardPage({ searchParams }: Props) {
           <CardTitle className="text-base">Record Payment</CardTitle>
           <CardDescription>
             Applies to today for
+            {" "}
             {family.name}
             .
           </CardDescription>
