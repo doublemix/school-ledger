@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
 import { Button } from "@/components/ui/button";
 import { Camera, X } from "lucide-react";
+import Image from "next/image";
 
 interface ImageModalProps {
   currentImageUrl: string | null;
@@ -33,8 +34,6 @@ export function ImagePickerPopover({
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => { setMounted(true); }, []);
 
   const initials = useMemo(
     () =>
@@ -159,7 +158,7 @@ export function ImagePickerPopover({
         aria-label={`Edit ${entityLabel}`}
       >
         {committedImageUrl ? (
-          <img
+          <Image
             src={committedImageUrl}
             alt={entityLabel}
             className="h-full w-full object-cover"
@@ -175,7 +174,7 @@ export function ImagePickerPopover({
       </button>
 
       {/* Modal — portalled to body so it's never a descendant of another <form> */}
-      {mounted && open && createPortal(
+      {open && createPortal(
         <div
           className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center"
           onClick={(e) => {
@@ -200,7 +199,7 @@ export function ImagePickerPopover({
               <div className="flex justify-center">
                 <div className="h-32 w-32 overflow-hidden rounded-full border-2 bg-muted">
                   {displayPreview ? (
-                    <img
+                    <Image
                       src={displayPreview}
                       alt="Preview"
                       className="h-full w-full object-cover"

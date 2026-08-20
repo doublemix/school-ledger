@@ -13,7 +13,7 @@ import {
 import { requireAuth } from "./auth";
 import { eq, and, desc, sum } from "drizzle-orm";
 import { dollarsToCents } from "@/lib/money";
-import { getFullName, getKebabName } from "@/lib/utils";
+import { getKebabName } from "@/lib/utils";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { resolveImageUpdate } from "@/lib/image-storage";

@@ -25,6 +25,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import Image from "next/image";
 
 interface Props {
   params: Promise<{ familyId: string }>;
@@ -155,7 +156,7 @@ export default async function FamilyPage({ params }: Props) {
               >
                 <div className={child.imageUrl ? "flex items-center gap-3" : ""}>
                   {child.imageUrl && (
-                    <img
+                    <Image
                       src={child.imageUrl}
                       alt={getFullName(child)}
                       className="h-10 w-10 rounded-full object-cover"
@@ -208,7 +209,7 @@ export default async function FamilyPage({ params }: Props) {
               >
                 <div className={child.imageUrl ? "flex items-center gap-3" : ""}>
                   {child.imageUrl && (
-                    <img
+                    <Image
                       src={child.imageUrl}
                       alt={getFullName(child)}
                       className="h-9 w-9 rounded-full object-cover"

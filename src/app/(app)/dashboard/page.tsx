@@ -24,6 +24,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { formatCents, formatDate } from "@/lib/money";
 import { Plus, Users } from "lucide-react";
+import Image from "next/image";
 
 interface Props {
   searchParams: Promise<{ familyId?: string }>;
@@ -176,7 +177,7 @@ export default async function DashboardPage({ searchParams }: Props) {
                     className={occurrence.childImageUrl ? "mb-1 flex items-center gap-3" : "mb-1"}
                   >
                     {occurrence.childImageUrl && (
-                      <img
+                      <Image
                         src={occurrence.childImageUrl}
                         alt={occurrence.childName}
                         className="h-9 w-9 rounded-full object-cover"

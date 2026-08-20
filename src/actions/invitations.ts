@@ -1,7 +1,7 @@
 "use server";
 
 import { db } from "@/db";
-import { invitations, familyMembers, families } from "@/db/schema";
+import { invitations, familyMembers } from "@/db/schema";
 import {
   getUserDefaultFamilyId,
   requireAuth,

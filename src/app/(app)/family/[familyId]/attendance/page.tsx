@@ -12,6 +12,7 @@ import { PageHeader } from "@/components/page-header";
 import { formatCents, formatDate } from "@/lib/money";
 import { getFullName } from "@/lib/utils";
 import { Plus, Trash2, CalendarX } from "lucide-react";
+import Image from "next/image";
 
 interface Props {
   params: Promise<{ familyId: string }>;
@@ -60,7 +61,7 @@ export default async function AttendancePage({ params }: Props) {
                 <div className="flex items-start justify-between">
                   <div className={child.imageUrl ? "flex items-center gap-3" : ""}>
                     {child.imageUrl && (
-                      <img
+                      <Image
                         src={child.imageUrl}
                         alt={getFullName(child)}
                         className="h-9 w-9 rounded-full object-cover"

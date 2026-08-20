@@ -12,6 +12,7 @@ import { PageHeader } from "@/components/page-header";
 import { Plus, Trash2, Baby } from "lucide-react";
 import { formatDate } from "@/lib/money";
 import { getFullName } from "@/lib/utils";
+import Image from "next/image";
 
 interface Props {
   params: Promise<{ familyId: string }>;
@@ -66,7 +67,7 @@ export default async function ChildrenPage({ params }: Props) {
                 className={`min-w-0 flex-1 ${child.imageUrl ? "flex items-center gap-3" : ""}`}
               >
                 {child.imageUrl && (
-                  <img
+                  <Image
                     src={child.imageUrl}
                     alt={getFullName(child)}
                     className="h-10 w-10 rounded-full object-cover"
