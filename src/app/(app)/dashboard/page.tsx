@@ -25,6 +25,7 @@ import { Input } from "@/components/ui/input";
 import { formatCents, formatDate } from "@/lib/money";
 import { Plus, Users } from "lucide-react";
 import Image from "next/image";
+import Templated from "@/lib/templated";
 
 interface Props {
   searchParams: Promise<{ familyId?: string }>;
@@ -126,10 +127,11 @@ export default async function DashboardPage({ searchParams }: Props) {
         <CardHeader>
           <CardTitle className="text-base">Record Payment</CardTitle>
           <CardDescription>
-            Applies to today for
-            {" "}
-            {family.name}
-            .
+            <Templated template="Applies to today for %familyName%.">
+              <Templated.Field name="familyName">
+                {family.name}
+              </Templated.Field>
+            </Templated>
           </CardDescription>
         </CardHeader>
         <CardContent>
