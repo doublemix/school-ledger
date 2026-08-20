@@ -22,6 +22,7 @@ import { requireAuth } from "@/actions/auth";
 import { dollarsToCents, todayISO } from "@/lib/money";
 import { generateScheduleDates } from "@/lib/schedules";
 import { getImagesByIds } from "@/lib/image-relations";
+import { getFullName } from "@/lib/utils";
 
 async function assertFamilyAccess(familyId: string) {
   const user = await requireAuth();
@@ -396,7 +397,10 @@ export async function getPendingScheduleOccurrences(familyId: string) {
           scheduleId: schedule.id,
           familyId,
           childId: assignedChild.childId,
-          childName: `${assignedChild.childFirstName} ${assignedChild.childLastName}`,
+          childName: getFullName({
+            firstName: assignedChild.childFirstName,
+            lastName: assignedChild.childLastName,
+          }),
           childImageUrl:
             assignedChild.childImageId
               ? childImageMap.get(assignedChild.childImageId)?.imageUrl ?? null

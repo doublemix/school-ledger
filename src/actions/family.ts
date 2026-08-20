@@ -13,6 +13,7 @@ import {
 import { requireAuth } from "./auth";
 import { eq, and, desc, sum } from "drizzle-orm";
 import { dollarsToCents } from "@/lib/money";
+import { getFullName, getKebabName } from "@/lib/utils";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { resolveImageUpdate } from "@/lib/image-storage";
@@ -85,7 +86,7 @@ export async function getFamilyChildren(familyId: string) {
 const addChildSchema = z.object({
   familyId: z.string().uuid(),
   firstName: z.string().min(1),
-  lastName: z.string().min(1),
+  lastName: z.string().optional(),
   dateOfBirth: z.string().optional(),
 });
 
@@ -93,7 +94,7 @@ const updateChildSchema = z.object({
   childId: z.string().uuid(),
   familyId: z.string().uuid(),
   firstName: z.string().min(1),
-  lastName: z.string().min(1),
+  lastName: z.string().optional(),
   dateOfBirth: z.string().optional(),
 });
 
@@ -104,7 +105,7 @@ export async function addChild(
   const parsed = addChildSchema.safeParse({
     familyId: formData.get("familyId"),
     firstName: formData.get("firstName"),
-    lastName: formData.get("lastName"),
+    lastName: formData.get("lastName") || undefined,
     dateOfBirth: formData.get("dateOfBirth") || undefined,
   });
 
@@ -122,7 +123,7 @@ export async function addChild(
       imageFile: formData.get("imageFile"),
       existingImage: { imageUrl: null, imageSource: null, imageBlobPath: null },
       folder: "children",
-      keyPrefix: `${parsed.data.familyId}-${parsed.data.firstName}-${parsed.data.lastName}`,
+      keyPrefix: `${parsed.data.familyId}-${getKebabName(parsed.data)}`,
     });
   } catch (error) {
     return { error: error instanceof Error ? error.message : "Image update failed." };
@@ -163,7 +164,7 @@ export async function updateChild(formData: FormData) {
     childId: formData.get("childId"),
     familyId: formData.get("familyId"),
     firstName: formData.get("firstName"),
-    lastName: formData.get("lastName"),
+    lastName: formData.get("lastName") || undefined,
     dateOfBirth: formData.get("dateOfBirth") || undefined,
   });
 

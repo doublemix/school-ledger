@@ -37,8 +37,8 @@ export default function NewChildPage() {
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="lastName">Last name</Label>
-              <Input id="lastName" name="lastName" required />
+              <Label htmlFor="lastName">Last name (optional)</Label>
+              <Input id="lastName" name="lastName" />
             </div>
 
             <div className="space-y-1.5">

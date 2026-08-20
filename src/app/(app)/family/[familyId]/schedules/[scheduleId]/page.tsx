@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { formatCents } from "@/lib/money";
 import { describeSchedule } from "@/lib/schedules";
+import { getFullName } from "@/lib/utils";
 
 interface Props {
   params: Promise<{ familyId: string; scheduleId: string }>;
@@ -43,7 +44,7 @@ export default async function SchedulePage({ params }: Props) {
           </p>
           <p className="text-muted-foreground">
             Children:{" "}
-            {schedule.children.map((child) => `${child.firstName} ${child.lastName}`).join(", ")}
+            {schedule.children.map((child) => getFullName(child)).join(", ")}
           </p>
         </CardContent>
       </Card>

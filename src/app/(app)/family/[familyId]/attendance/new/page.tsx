@@ -18,9 +18,10 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { todayISO } from "@/lib/money";
+import { getFullName } from "@/lib/utils";
 import { useEffect, useState } from "react";
 
-type Child = { id: string; firstName: string; lastName: string };
+type Child = { id: string; firstName: string; lastName: string | null };
 
 export default function NewAttendancePage() {
   const params = useParams<{ familyId: string }>();
@@ -71,7 +72,7 @@ export default function NewAttendancePage() {
                   <SelectContent>
                     {childList.map((child) => (
                       <SelectItem key={child.id} value={child.id}>
-                        {child.firstName} {child.lastName}
+                        {getFullName(child)}
                       </SelectItem>
                     ))}
                   </SelectContent>

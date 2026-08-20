@@ -13,6 +13,7 @@ import { Label } from "@/components/ui/label";
 import { PageHeader } from "@/components/page-header";
 import { formatCents, todayISO } from "@/lib/money";
 import { describeSchedule } from "@/lib/schedules";
+import { getFullName } from "@/lib/utils";
 import { ChildImageEditor } from "../child-image-editor";
 
 interface Props {
@@ -44,7 +45,7 @@ export default async function ChildPage({ params }: Props) {
   return (
     <>
       <PageHeader
-        title={`${child.firstName} ${child.lastName}`}
+        title={getFullName(child)}
         backHref={`/family/${familyId}/children`}
         backLabel="Children"
       />
@@ -59,7 +60,7 @@ export default async function ChildPage({ params }: Props) {
               currentImageUrl={child.imageUrl ?? null}
               childId={childId}
               familyId={familyId}
-              fallbackLabel={`${child.firstName} ${child.lastName}`}
+              fallbackLabel={getFullName(child)}
             />
 
             <div className="space-y-1.5">
@@ -73,12 +74,11 @@ export default async function ChildPage({ params }: Props) {
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="lastName">Last name</Label>
+              <Label htmlFor="lastName">Last name (optional)</Label>
               <Input
                 id="lastName"
                 name="lastName"
-                required
-                defaultValue={child.lastName}
+                defaultValue={child.lastName ?? ""}
               />
             </div>
 

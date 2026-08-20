@@ -16,6 +16,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { FamilySwitcher } from "@/components/family-switcher";
 import { formatCents, formatDate } from "@/lib/money";
+import { getFullName } from "@/lib/utils";
 import { Plus, MoreHorizontal } from "lucide-react";
 import {
   DropdownMenu,
@@ -156,13 +157,13 @@ export default async function FamilyPage({ params }: Props) {
                   {child.imageUrl && (
                     <img
                       src={child.imageUrl}
-                      alt={`${child.firstName} ${child.lastName}`}
+                      alt={getFullName(child)}
                       className="h-10 w-10 rounded-full object-cover"
                     />
                   )}
                   <div>
                     <p className="text-sm font-medium">
-                      {child.firstName} {child.lastName}
+                      {getFullName(child)}
                     </p>
                     {child.dateOfBirth && (
                       <p className="text-xs text-muted-foreground">
@@ -209,12 +210,12 @@ export default async function FamilyPage({ params }: Props) {
                   {child.imageUrl && (
                     <img
                       src={child.imageUrl}
-                      alt={`${child.firstName} ${child.lastName}`}
+                      alt={getFullName(child)}
                       className="h-9 w-9 rounded-full object-cover"
                     />
                   )}
                   <div>
-                    <p className="font-medium">{child.firstName}</p>
+                    <p className="font-medium">{getFullName(child)}</p>
                     <p className="text-xs text-muted-foreground">
                       {formatDate(attendance.attendanceDate)}
                     </p>

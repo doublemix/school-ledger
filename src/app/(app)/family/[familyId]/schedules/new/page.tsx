@@ -7,6 +7,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { WEEKDAY_OPTIONS } from "@/lib/schedules";
+import { getFullName } from "@/lib/utils";
 
 interface Props {
   params: Promise<{ familyId: string }>;
@@ -117,7 +118,7 @@ export default async function NewSchedulePage({
                       value={child.id}
                       defaultChecked={child.id === childId}
                     />
-                    {child.firstName} {child.lastName}
+                    {getFullName(child)}
                   </label>
                 ))}
               </div>

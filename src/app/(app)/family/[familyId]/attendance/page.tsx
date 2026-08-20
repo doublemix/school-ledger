@@ -10,6 +10,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/page-header";
 import { formatCents, formatDate } from "@/lib/money";
+import { getFullName } from "@/lib/utils";
 import { Plus, Trash2, CalendarX } from "lucide-react";
 
 interface Props {
@@ -61,13 +62,13 @@ export default async function AttendancePage({ params }: Props) {
                     {child.imageUrl && (
                       <img
                         src={child.imageUrl}
-                        alt={`${child.firstName} ${child.lastName}`}
+                        alt={getFullName(child)}
                         className="h-9 w-9 rounded-full object-cover"
                       />
                     )}
                     <div>
                       <CardTitle className="text-sm font-medium">
-                        {child.firstName} {child.lastName}
+                        {getFullName(child)}
                       </CardTitle>
                       <p className="text-xs text-muted-foreground">
                         {formatDate(attendance.attendanceDate)}

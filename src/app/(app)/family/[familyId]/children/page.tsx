@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/page-header";
 import { Plus, Trash2, Baby } from "lucide-react";
 import { formatDate } from "@/lib/money";
+import { getFullName } from "@/lib/utils";
 
 interface Props {
   params: Promise<{ familyId: string }>;
@@ -67,13 +68,13 @@ export default async function ChildrenPage({ params }: Props) {
                 {child.imageUrl && (
                   <img
                     src={child.imageUrl}
-                    alt={`${child.firstName} ${child.lastName}`}
+                    alt={getFullName(child)}
                     className="h-10 w-10 rounded-full object-cover"
                   />
                 )}
                 <div>
                   <p className="text-sm font-medium">
-                    {child.firstName} {child.lastName}
+                    {getFullName(child)}
                   </p>
                   {child.dateOfBirth && (
                     <p className="text-xs text-muted-foreground">
