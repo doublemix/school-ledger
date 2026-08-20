@@ -67,10 +67,12 @@ export default async function ChildrenPage({ params }: Props) {
                     className={`min-w-0 flex-1 ${child.imageUrl ? "flex items-center gap-3" : ""}`}
                   >
                     {child.imageUrl && (
-                      <Image
+                      <img
                         src={child.imageUrl}
                         alt={getFullName(child)}
                         className="h-10 w-10 rounded-full object-cover"
+                        width={40}
+                        height={40}
                       />
                     )}
                     <div>

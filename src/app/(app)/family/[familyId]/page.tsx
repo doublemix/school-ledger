@@ -154,10 +154,12 @@ export default async function FamilyPage({ params }: Props) {
                   >
                     <div className={child.imageUrl ? "flex items-center gap-3" : ""}>
                       {child.imageUrl && (
-                        <Image
+                        <img
                           src={child.imageUrl}
                           alt={getFullName(child)}
                           className="h-10 w-10 rounded-full object-cover"
+                          width={40}
+                          height={40}
                         />
                       )}
                       <div>
@@ -209,10 +211,12 @@ export default async function FamilyPage({ params }: Props) {
                   >
                     <div className={child.imageUrl ? "flex items-center gap-3" : ""}>
                       {child.imageUrl && (
-                        <Image
+                        <img
                           src={child.imageUrl}
                           alt={getFullName(child)}
                           className="h-9 w-9 rounded-full object-cover"
+                          width={36}
+                          height={36}
                         />
                       )}
                       <div>

@@ -159,7 +159,7 @@ export function ImagePickerPopover({
       >
         {committedImageUrl
           ? (
-              <Image
+              <img
                 src={committedImageUrl}
                 alt={entityLabel}
                 className="h-full w-full object-cover"
@@ -205,7 +205,7 @@ export function ImagePickerPopover({
                 <div className="h-32 w-32 overflow-hidden rounded-full border-2 bg-muted">
                   {displayPreview
                     ? (
-                        <Image
+                        <img
                           src={displayPreview}
                           alt="Preview"
                           className="h-full w-full object-cover"

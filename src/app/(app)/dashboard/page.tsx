@@ -117,7 +117,7 @@ export default async function DashboardPage({ searchParams }: Props) {
               : ""
         }`}
       >
-        <CardContent className="py-4">
+        <CardContent>
           <p className="text-xs text-muted-foreground">Current Balance</p>
           <p
             className={`text-3xl font-bold ${isOwing ? "text-destructive" : isCredit ? "text-green-600" : ""}`}
@@ -163,92 +163,87 @@ export default async function DashboardPage({ searchParams }: Props) {
           </p>
         </div>
 
-        {pendingOccurrences.length === 0
-          ? (
-              <Card>
-                <CardContent className="py-6 text-sm text-muted-foreground">
-                  Nothing pending right now.
-                </CardContent>
-              </Card>
-            )
-          : (
-              <div className="space-y-3">
-                {pendingOccurrences.map(occurrence => (
-                  <Card key={`${occurrence.scheduleId}:${occurrence.childId}:${occurrence.occurrenceDate}`}>
-                    <CardContent className="py-4">
-                      <div className="mb-3">
-                        <div
-                          className={occurrence.childImageUrl ? "mb-1 flex items-center gap-3" : "mb-1"}
-                        >
-                          {occurrence.childImageUrl && (
-                            <Image
-                              src={occurrence.childImageUrl}
-                              alt={occurrence.childName}
-                              className="h-9 w-9 rounded-full object-cover"
-                            />
-                          )}
-                          <p className="font-medium">{occurrence.childName}</p>
-                        </div>
-                        <p className="text-sm text-muted-foreground">
-                          {occurrence.scheduleName}
-                          {" "}
-                          •
-                          {formatDate(occurrence.occurrenceDate)}
-                          {occurrence.timeOfDay ? ` • ${occurrence.timeOfDay}` : ""}
-                        </p>
-                        <p className="text-xs text-muted-foreground">
-                          Charge if attended:
-                          {" "}
-                          {formatCents(occurrence.defaultCostCents)}
-                        </p>
+        {pendingOccurrences.length > 0
+          && (
+            <div className="space-y-3">
+              {pendingOccurrences.map(occurrence => (
+                <Card key={`${occurrence.scheduleId}:${occurrence.childId}:${occurrence.occurrenceDate}`}>
+                  <CardContent>
+                    <div className="mb-3">
+                      <div
+                        className={occurrence.childImageUrl ? "mb-1 flex items-center gap-3" : "mb-1"}
+                      >
+                        {occurrence.childImageUrl && (
+                          <img
+                            src={occurrence.childImageUrl}
+                            alt={occurrence.childName}
+                            className="h-9 w-9 rounded-full object-cover"
+                            width={36}
+                            height={36}
+                          />
+                        )}
+                        <p className="font-medium">{occurrence.childName}</p>
                       </div>
-                      <div className="flex flex-wrap gap-2">
-                        <form action={recordScheduledOccurrence}>
-                          <input type="hidden" name="familyId" value={family.id} />
-                          <input type="hidden" name="scheduleId" value={occurrence.scheduleId} />
-                          <input type="hidden" name="childId" value={occurrence.childId} />
-                          <input
-                            type="hidden"
-                            name="occurrenceDate"
-                            value={occurrence.occurrenceDate}
-                          />
-                          <input type="hidden" name="outcome" value="present" />
-                          <Button type="submit" size="sm">
-                            Attended
-                          </Button>
-                        </form>
-                        <form action={recordScheduledOccurrence}>
-                          <input type="hidden" name="familyId" value={family.id} />
-                          <input type="hidden" name="scheduleId" value={occurrence.scheduleId} />
-                          <input type="hidden" name="childId" value={occurrence.childId} />
-                          <input
-                            type="hidden"
-                            name="occurrenceDate"
-                            value={occurrence.occurrenceDate}
-                          />
-                          <input type="hidden" name="outcome" value="absent" />
-                          <Button type="submit" size="sm" variant="outline">
-                            Not Attended
-                          </Button>
-                        </form>
-                        <form action={removeScheduledOccurrence}>
-                          <input type="hidden" name="familyId" value={family.id} />
-                          <input type="hidden" name="scheduleId" value={occurrence.scheduleId} />
-                          <input
-                            type="hidden"
-                            name="occurrenceDate"
-                            value={occurrence.occurrenceDate}
-                          />
-                          <Button type="submit" size="sm" variant="ghost">
-                            Remove Date
-                          </Button>
-                        </form>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-            )}
+                      <p className="text-sm text-muted-foreground">
+                        {occurrence.scheduleName}
+                        {" "}
+                        •
+                        {" "}
+                        {formatDate(occurrence.occurrenceDate)}
+                        {occurrence.timeOfDay ? ` • ${occurrence.timeOfDay}` : ""}
+                        {" "}
+                        •
+                        {" "}
+                        {formatCents(occurrence.defaultCostCents)}
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      <form action={recordScheduledOccurrence}>
+                        <input type="hidden" name="familyId" value={family.id} />
+                        <input type="hidden" name="scheduleId" value={occurrence.scheduleId} />
+                        <input type="hidden" name="childId" value={occurrence.childId} />
+                        <input
+                          type="hidden"
+                          name="occurrenceDate"
+                          value={occurrence.occurrenceDate}
+                        />
+                        <input type="hidden" name="outcome" value="present" />
+                        <Button type="submit" size="sm">
+                          Attended
+                        </Button>
+                      </form>
+                      <form action={recordScheduledOccurrence}>
+                        <input type="hidden" name="familyId" value={family.id} />
+                        <input type="hidden" name="scheduleId" value={occurrence.scheduleId} />
+                        <input type="hidden" name="childId" value={occurrence.childId} />
+                        <input
+                          type="hidden"
+                          name="occurrenceDate"
+                          value={occurrence.occurrenceDate}
+                        />
+                        <input type="hidden" name="outcome" value="absent" />
+                        <Button type="submit" size="sm" variant="outline">
+                          Not Attended
+                        </Button>
+                      </form>
+                      <form action={removeScheduledOccurrence}>
+                        <input type="hidden" name="familyId" value={family.id} />
+                        <input type="hidden" name="scheduleId" value={occurrence.scheduleId} />
+                        <input
+                          type="hidden"
+                          name="occurrenceDate"
+                          value={occurrence.occurrenceDate}
+                        />
+                        <Button type="submit" size="sm" variant="ghost">
+                          Remove Date
+                        </Button>
+                      </form>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          )}
       </section>
     </>
   );

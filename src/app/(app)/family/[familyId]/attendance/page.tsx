@@ -63,10 +63,12 @@ export default async function AttendancePage({ params }: Props) {
                     <div className="flex items-start justify-between">
                       <div className={child.imageUrl ? "flex items-center gap-3" : ""}>
                         {child.imageUrl && (
-                          <Image
+                          <img
                             src={child.imageUrl}
                             alt={getFullName(child)}
                             className="h-9 w-9 rounded-full object-cover"
+                            width={36}
+                            height={36}
                           />
                         )}
                         <div>
